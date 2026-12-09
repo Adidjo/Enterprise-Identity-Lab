@@ -167,14 +167,52 @@
 14. **VM → Snapshot → Take Snapshot…** → Name: `DC01-06-DNS-Reverse`
 
 
-<img width="425" height="222" alt="image" src="https://github.com/user-attachments/assets/f1f6908f-9c97-4071-b282-76832070cb51" />
+<img width="415" height="233" alt="image" src="https://github.com/user-attachments/assets/beae7d6e-30e8-4c93-ab86-89f75310cc8c" />
 
 
 
 ## CLIENT01 einrichten
 
+1. Klicke in VMware auf **File → New Virtual Machine…**
+2. Wähle **Typical (recommended)** → **Next**.
+3. Wähle **I will install the operating system later** → **Next**.
+4. Wähle als **Guest operating system** **Microsoft Windows** und als Version **Windows 11 x64** → **Next**.
+5. Gib als **Virtual machine name** `CLIENT01` ein → **Next**.
+6. **Encryption Information:**
+   - ● **Only the files needed to support a TPM are encrypted**
+   - Setz ein Passwort und speichere es im Passwort-Manager.
+   - ✅ **Remember the password on this machine in Credential Manager**
 
-
-
+   → **Next**
+7. Stelle die **Maximum disk size** auf `64 GB` und wähle **Store virtual disk as a single file** → **Next**.
+   > (Windows 11 verlangt mindestens 64 GB.)
+8. Klicke auf **Customize Hardware…** und stelle Folgendes ein:
+   - **Memory:** `4096 MB` (Windows 11 braucht mindestens 4 GB)
+   - **Processors:** `2`
+   - **New CD/DVD:** **Use ISO image file** und dann die ISO von **Windows 11 Enterprise Evaluation**
+   - **Network Adapter:** **Custom: Specific virtual network** und dann **VMnet2**
+9. **Close** → **Finish**.
+10. Starte **CLIENT01** mit **Power on this virtual machine**.
+11. Erscheint «Press any key to boot from CD or DVD», klicke sofort ins Fenster und drück eine Taste.
+12. Stell Sprache und Tastatur auf **Deutsch (Schweiz)** → **Weiter**.
+13. Wähle **Windows 11 installieren**, hake **Ich stimme zu…** an → **Weiter**.
+14. Lizenzbedingungen → **Akzeptieren**.
+15. Wähle **Laufwerk 0 – Nicht zugewiesener Speicherplatz** → **Weiter** → **Installieren**.
+16. Warte. Die VM startet einige Male neu, das dauert etwa 15 bis 20 Minuten.
+17. **Land/Region:** **Schweiz** → **Ja**.
+18. **Tastaturlayout:** **Schweiz (Deutsch)** → **Ja**. Ein zweites Layout → **Überspringen**.
+19. **Netzwerk:** Windows erkennt, dass es kein Internet gibt.
+    - Erscheint «Ich habe kein Internet», klicke darauf und danach auf **Mit eingeschränkter Einrichtung fortfahren**.
+    - Erscheint stattdessen eine Seite für ein Geschäftskonto, klicke auf **Anmeldeoptionen** → **Stattdessen der Domäne beitreten**.
+20. **Wer wird dieses Gerät verwenden?** → Name: `lokaladmin` → **Weiter**.
+    > (Nicht «Administrator», dieser Name ist reserviert.)
+21. Setz ein Passwort und beantworte die drei Sicherheitsfragen. Speichere beides im Passwort-Manager.
+22. **Datenschutzeinstellungen:** Stell alle Schalter auf **Nein** → **Annehmen**.
+    > (Ohne Internet bringen sie nichts und es laufen weniger Hintergrunddienste.)
+23. Warte, bis der Desktop erscheint.
+24. Klicke in VMware auf **VM → Install VMware Tools…**
+25. Öffne in der VM den Explorer → DVD-Laufwerk und starte `setup64.exe`.
+26. Wähle **Typical** → **Install** → **Neustart**.
+27. **VM → Snapshot → Take Snapshot…** → Name: `CLIENT01-01-Windows-installiert`
 
 
