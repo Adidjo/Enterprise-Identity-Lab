@@ -1,0 +1,37 @@
+# Geheimnisse und Schlüssel – niemals committen
+.env
+*.env
+!*.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+*.kdbx
+secrets/
+passwords*.txt
+
+# CA-Datenbanken und Backups
+*.edb
+*.p7b
+CertEnroll/
+ca-backup/
+
+# VM-Dateien
+*.vmdk
+*.vmx
+*.vmsd
+*.vmem
+*.nvram
+*.iso
+
+# Angriffsergebnisse (Hashes, Tickets)
+loot/
+*.kirbi
+*.ccache
+hashes*.txt
+
+# Betriebssystem und Editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
