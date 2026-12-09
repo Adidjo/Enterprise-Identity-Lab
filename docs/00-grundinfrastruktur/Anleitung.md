@@ -5,7 +5,6 @@
 4. Klicke in der Liste auf **VMnet2**, damit die Zeile markiert ist.
 5. Wähle unten **Host-only (connect VMs internally in a private network)**.
 6. Lass **Connect a host virtual adapter to this network** angehakt.
-   > Damit kann dein Laptop die VMs erreichen, das Internet bleibt trotzdem draussen.
 7. Entferne den Haken bei **Use local DHCP service to distribute IP address to VMs**.
 8. Trage bei **Subnet IP** `10.10.10.0` ein.
 9. Trage bei **Subnet mask** `255.255.255.0` ein.
@@ -20,7 +19,6 @@
 2. Klicke in VMware auf **File → New Virtual Machine…**
 3. Wähle **Typical (recommended)** → **Next**.
 4. Wähle **I will install the operating system later** → **Next**.
-   > (So installierst du Windows selbst Schritt für Schritt und VMware macht nichts automatisch.)
 5. Wähle bei **Guest operating system** **Microsoft Windows** und als Version **Windows Server 2025** → **Next**.
 6. Gib als **Virtual machine name** `DC01` ein → **Next**.
 7. Stelle die **Maximum disk size** auf `60 GB` und wähle **Store virtual disk as a single file** → **Next**.
