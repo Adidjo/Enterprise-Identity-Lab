@@ -115,6 +115,8 @@
 
 
 ## Schritt 2
+> Wir legen fest, welche Webadressen die Root-CA in die Zertifikate schreibt, die sie unterschreibt. Bei uns ist das genau eines: das Zertifikat der Issuing-CA SUBCA01 aus Schritt 3. Es gibt zwei solche Adressen:
+
 
 
 
