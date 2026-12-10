@@ -175,5 +175,24 @@
 
 
 ## Schritt 3
+> Folgende VMs müssen laufen:
+> DC01: ja, zuerst starten. SUBCA01 braucht DNS und tritt der Domäne bei.
+> ROOTCA: ausschalten. Wir brauchen sie erst wieder in Teil 3f. (Eine Offline-Root-CA läuft nur, wenn man sie wirklich braucht.)
+> CLIENT01: aus
 
+> Wir erstellen die VM SUBCA01. Sie wird die Issuing-CA, also die CA, die im Alltag die Zertifikate an Computer und Server ausstellt. Ausserdem läuft auf ihr der Webserver, der die Sperrlisten bereitstellt.
 
+File → New Virtual Machine… → Typical → I will install the operating system later
+Guest OS: Windows Server 2025, Name: SUBCA01
+Disk: 60 GB, single file
+Customize Hardware: Memory 2048 MB, Processors 2, CD/DVD = Windows-Server-2025-ISO, Network = Custom: VMnet2
+Windows installieren: Deutsch (Schweiz), Windows Server 2025 Standard Evaluation (Desktopdarstellung), Administrator-Passwort setzen
+VMware Tools installieren → Neustart
+Server-Manager → Lokaler Server → Link bei Ethernet0 → Rechtsklick Ethernet0 → Eigenschaften → IPv4
+IP-Adresse: 10.10.10.12
+Subnetzmaske: 255.255.255.0
+Standardgateway: leer
+Bevorzugter DNS-Server: 10.10.10.10
+→ OK → Schliessen
+Zeitzone → (UTC+01:00) Amsterdam, Berlin, Bern…
+Computername → Ändern… → SUBCA01 → bleibt vorerst in der Arbeitsgruppe → OK → Jetzt neu starten
