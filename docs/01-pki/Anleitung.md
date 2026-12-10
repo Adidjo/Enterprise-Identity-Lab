@@ -47,11 +47,74 @@
     - **Computername:** `ROOTCA`
     - **Mitglied von:** ● **Arbeitsgruppe** `WORKGROUP` (nicht ändern)
 16. **OK** → **OK** → **Schliessen** → **Jetzt neu starten**
+17. Öffne den Explorer.
+18. Klicke oben auf **Ansicht → Einblenden** und hake **Dateinamenerweiterungen** an.
+19. Editor als Administrator ausführen
+    > (Ohne Administratorrechte darf der Editor nicht in `C:\Windows` speichern.)
+20. Tipp den folgenden Inhalt ein:
+
+    ```inf
+    [Version]
+    Signature="$Windows NT$"
+
+    [Certsrv_Server]
+    RenewalKeyLength=4096
+    RenewalValidityPeriod=Years
+    RenewalValidityPeriodUnits=20
+    CRLPeriod=Weeks
+    CRLPeriodUnits=52
+    CRLDeltaPeriod=Days
+    CRLDeltaPeriodUnits=0
+    AlternateSignatureAlgorithm=0
+    ```
+21. **Datei → Speichern unter…**
+    - **Ordner:** `C:\Windows`
+    - **Dateiname:** `CAPolicy.inf`
+    - **Dateityp:** `Alle Dateien (*.*)`
+    - **Codierung:** `ANSI`
+
+    → **Speichern**
+
+<img width="824" height="149" alt="image" src="https://github.com/user-attachments/assets/0bb21967-74ff-458d-82df-4b7d7e759f78" />
+
+22. Schliess den Editor.
+23. **Server-Manager → Verwalten → Rollen und Features hinzufügen**
+24. **Vorbemerkungen** → **Weiter**
+25. **Rollenbasierte oder featurebasierte Installation** → **Weiter**
+26. Server **ROOTCA** (`10.10.10.11`) → **Weiter**
+27. **Serverrollen:** ✅ **Active Directory-Zertifikatdienste** → im Popup **Features hinzufügen** → **Weiter**
+28. **Features:** nichts zusätzlich → **Weiter**
+29. Infoseite **AD CS** → **Weiter**
+30. **Rollendienste:** nur ✅ **Zertifizierungsstelle**, alles andere leer → **Weiter**
+31. **Installieren** → warten → **Schliessen**
+32. Gelbe Fahne ⚠️ → **Active Directory-Zertifikatdienste auf dem Zielserver konfigurieren**
+33. **Anmeldeinformationen:** `ROOTCA\Administrator` → **Weiter**
+34. **Rollendienste:** ✅ **Zertifizierungsstelle** → **Weiter**
+35. **Setuptyp:** ● **Eigenständige Zertifizierungsstelle** → **Weiter**
+36. **ZS-Typ:** ● **Stammzertifizierungsstelle** → **Weiter**
+37. **Privater Schlüssel:** ● **Neuen privaten Schlüssel erstellen** → **Weiter**
+38. **Kryptografie:**
+    - **Kryptografieanbieter:** `RSA#Microsoft Software Key Storage Provider`
+    - **Schlüssellänge:** `4096`
+    - **Hashalgorithmus:** `SHA256`
+    - ☐ «Administratorinteraktion zulassen…» bleibt leer
+
+    → **Weiter**
+39. **ZS-Name:**
+    - **Allgemeiner Name für diese ZS:** `LAB Root CA`
+    - **Suffix des definierten Namens:** leer lassen
+    - Die Vorschau zeigt `CN=LAB Root CA`
+
+    → **Weiter**
+40. **Gültigkeitsdauer:** `20 Jahre` → **Weiter**
+41. **Zertifikatdatenbank:** Standardpfade lassen → **Weiter**
+42. **Bestätigung:** Kontrollier alle Werte → **Konfigurieren**
+43. **Ergebnisse:** «Zertifizierungsstelle – Konfiguration erfolgreich» → **Schliessen**
+
+<img width="1031" height="531" alt="image" src="https://github.com/user-attachments/assets/81c7f65b-5117-4f43-9820-f0add1d7deaa" />
 
 
-
-
-
+## Schritt 2
 
 
 
