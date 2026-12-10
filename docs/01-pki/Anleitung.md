@@ -196,3 +196,57 @@ Bevorzugter DNS-Server: 10.10.10.10
 → OK → Schliessen
 Zeitzone → (UTC+01:00) Amsterdam, Berlin, Bern…
 Computername → Ändern… → SUBCA01 → bleibt vorerst in der Arbeitsgruppe → OK → Jetzt neu starten
+Melde dich als lokaler Administrator an.
+Server-Manager → Lokaler Server → Link neben Arbeitsgruppe (WORKGROUP) → Ändern…
+Mitglied von: ● Domäne → lab.local → OK
+Anmeldung mit LAB\Administrator und dem Domänen-Admin-Passwort → OK
+«Willkommen in der Domäne lab.local» → OK → OK → Schliessen → Jetzt neu starten
+Melde dich nach dem Neustart als LAB\Administrator an: Anderer Benutzer → LAB\Administrator.
+
+Warum dieses Konto: Für die Installation einer Unternehmens-CA braucht man Rechte als Organisations-Admin (Enterprise Admin). Das Konto LAB\Administrator hat diese Rechte automatisch, weil es die Domäne erstellt hat. Der lokale Administrator von SUBCA01 hat sie nicht.
+
+Auf DC01: 
+- Tools → Active Directory-Benutzer und -Computer → lab.local → Computers
+- Rechtsklick SUBCA01 → Verschieben… → LAB → Server → OK
+
+Ab jetzt: ⚠️ Regel für die Transfer-Disk: Mach nie einen Snapshot, solange die Transfer-Disk an einer VM hängt.
+
+Wähle in VMware ROOTCA aus → VM → Settings…
+Add… → Hard Disk → Next
+Disk-Typ: den Vorschlag übernehmen → Next
+Create a new virtual disk → Next
+Grösse: 1 GB, ● Store virtual disk as a single file → Next
+Dateiname: transfer.vmdk → Finish
+OK
+Starte ROOTCA und melde dich als Administrator an.
+Mach einen Rechtsklick auf Start → Datenträgerverwaltung.
+Das Fenster Datenträgerinitialisierung erscheint → GPT → OK.
+(Steht beim neuen Datenträger «Offline», mach einen Rechtsklick links auf «Datenträger 1» und wähle Online. Danach Rechtsklick → Datenträgerinitialisierung.)
+Rechtsklick auf den schwarzen Bereich Nicht zugeordnet → Neues einfaches Volume…
+Grösse: Maximum → Weiter
+Laufwerkbuchstabe: T → Weiter
+Dateisystem NTFS, Bezeichnung: TRANSFER → Weiter → Fertig stellen
+Öffne im Explorer C:\Windows\System32\CertSrv\CertEnroll.
+Kopiere beide Dateien nach T:\:
+LAB Root CA.crl
+ROOTCA_LAB Root CA.crt
+Fahr ROOTCA herunter (Start → Ein/Aus → Herunterfahren).
+ROOTCA → VM → Settings… → die 1-GB-Hard-Disk markieren → Remove → OK.
+(Dabei wird die Disk nur abgehängt. Die Datei transfer.vmdk bleibt im Ordner von ROOTCA erhalten.)
+Fahr SUBCA01 herunter.
+SUBCA01 → VM → Settings… → Add… → Hard Disk → Next → Typ übernehmen → Next
+● Use an existing virtual disk → Next
+Browse… → Wechsle in den Ordner der VM ROOTCA → transfer.vmdk → Finish.
+(Fragt VMware, ob die Disk in ein neueres Format umgewandelt werden soll, wähle Keep Existing Format.)
+OK
+Starte SUBCA01 und melde dich als LAB\Administrator an.
+Öffne Datenträgerverwaltung. Steht bei der Disk «Offline»: Rechtsklick → Online.
+Im Explorer erscheint TRANSFER (T:) mit den beiden Dateien.
+(Hat das Laufwerk einen anderen Buchstaben: Rechtsklick auf das Volume → Laufwerkbuchstaben und -pfade ändern… → T.)
+
+-> Keine Snapshots mehr wegen Laufwerk
+
+
+
+
+
