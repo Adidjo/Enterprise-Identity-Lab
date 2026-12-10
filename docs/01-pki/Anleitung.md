@@ -115,11 +115,65 @@
 
 
 ## Schritt 2
-> Wir legen fest, welche Webadressen die Root-CA in die Zertifikate schreibt, die sie unterschreibt. Bei uns ist das genau eines: das Zertifikat der Issuing-CA SUBCA01 aus Schritt 3. Es gibt zwei solche Adressen:
+> Wir legen fest, welche Webadressen die Root-CA in die Zertifikate schreibt, die sie unterschreibt. Bei uns ist das genau eines: das Zertifikat der Issuing-CA **SUBCA01** aus Schritt 3. Es gibt zwei solche Adressen:
+
+1. Öffne auf **ROOTCA** **Server-Manager → Tools → Zertifizierungsstelle**.
+2. Mach einen Rechtsklick auf **LAB Root CA** → **Eigenschaften** und öffne die Registerkarte **Erweiterungen**.
+3. Wähle oben bei **Erweiterung auswählen:** **Sperrlisten-Verteilungspunkt (CDP)**.
+4. In der Liste stehen vier Einträge. Entferne diese drei (Eintrag markieren → **Entfernen** → **Ja**):
+   - den Eintrag mit `ldap:///CN=…`
+   - den Eintrag mit `http://<ServerDNSName>/…`
+   - den Eintrag mit `file://…`
+
+   Stehen bleibt nur: `C:\Windows\system32\CertSrv\CertEnroll\<CaName><CRLNameSuffix><DeltaCRLAllowed>.crl`
+5. Markier ihn. ✅ **Sperrlisten an diesem Speicherort veröffentlichen** muss angehakt sein.
+   > **Warum:** Dort speichert die CA ihre Sperrliste als Datei. Diese Datei kopieren wir später nach SUBCA01.
+6. Klicke auf **Hinzufügen…** und gib unter **Speicherort** genau Folgendes ein (am besten kopieren):
+
+   ```text
+   http://pki.lab.local/CertEnroll/<CaName><CRLNameSuffix><DeltaCRLAllowed>.crl
+   ```
+
+   → **OK**
+7. Markier den neuen `http://pki.lab.local/…`-Eintrag und setz die Haken so:
+   - ✅ **In CDP-Erweiterung der ausgestellten Zertifikate einbeziehen**
+
+   > **Warum nur dieser eine Haken:** Er sorgt dafür, dass die Adresse ins Zertifikat von SUBCA01 geschrieben wird. Veröffentlichen kann die CA dorthin nicht selbst, weil sie offline ist. Das Kopieren übernimmst du von Hand.
+8. Wähle oben bei **Erweiterung auswählen:** **Zugriff auf Stelleninformationen (AIA)**.
+9. Entferne diese drei:
+   - den Eintrag mit `ldap:///CN=…`
+   - den Eintrag mit `http://<ServerDNSName>/…`
+   - den Eintrag mit `file://…`
+
+   Stehen bleibt nur: `C:\Windows\system32\CertSrv\CertEnroll\<ServerDNSName>_<CaName><CertificateName>.crt`
+10. **Hinzufügen…** und genau das eingeben:
+
+    ```text
+    http://pki.lab.local/CertEnroll/<ServerDNSName>_<CaName><CertificateName>.crt
+    ```
+
+    → **OK**
+11. Markier den neuen Eintrag und setz die Haken so:
+    - ✅ **In AIA-Erweiterung der ausgestellten Zertifikate einbeziehen**
+12. Klicke auf **Übernehmen**. Windows fragt, ob die Zertifikatdienste neu gestartet werden sollen → **Ja**.
+13. Drück <kbd>Windows-Taste</kbd> + <kbd>R</kbd>, gib `regedit` ein → **OK** → **Ja**.
+14. Navigier zu:
+
+    ```text
+    HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\CertSvc\Configuration\LAB Root CA
+    ```
+
+    LAB Root Ca ist ein order er kann geöffnet werden unter Configuriation auf den pfeil
+15. Doppelklick auf **ValidityPeriod** → Wert: `Years` → **OK**
+16. Doppelklick auf **ValidityPeriodUnits** → ● **Dezimal** wählen → Wert: `10` → **OK**
+17. Schliess den Registrierungs-Editor.
+    > Eine eigenständige CA stellt Zertifikate standardmässig nur für 1 Jahr aus. Das Zertifikat von SUBCA01 liefe dann nach einem Jahr ab, und mit ihm alle Zertifikate in der Firma. Wir stellen 10 Jahre ein. Dafür gibt es keine Konsole, nur die Registry. Das ist aber trotzdem eine Oberfläche und kein Befehl.
+18. In der Konsole **Zertifizierungsstelle**: Rechtsklick **LAB Root CA** → **Eigenschaften** → Registerkarte **Überwachung** → alle sieben Ereignisse anhaken → **OK**.
+19. Rechtsklick **LAB Root CA** → **Alle Aufgaben → Dienst anhalten**, danach **Alle Aufgaben → Dienst starten**.
+    > (Erst jetzt liest die CA die geänderten Registry-Werte.)
+20. Klappe **LAB Root CA** auf → Rechtsklick **Gesperrte Zertifikate** → **Alle Aufgaben → Veröffentlichen** → ● **Neue Sperrliste** → **OK**.
 
 
-
-
-
+## Schritt 3
 
 
