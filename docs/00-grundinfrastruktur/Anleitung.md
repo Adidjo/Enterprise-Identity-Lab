@@ -60,7 +60,7 @@
 34. Klicke im Fenster **Systemeigenschaften** auf **Ändern…**
 35. Gib als Computername `DC01` ein → **OK** → **OK**.
 36. Klicke auf **Schliessen** → **Jetzt neu starten**.
-37. VM → Snapshot → Take Snapshot… → Name: `DC01-02-Name-IP`
+
 
 #### Rollen AD DS, DNS und DHCP installieren
 1. Klicke im Server-Manager oben rechts auf **Verwalten → Rollen und Features hinzufügen**.
@@ -99,7 +99,7 @@
 26. Melde dich als `LAB\Administrator` an. Das Passwort ist dasselbe wie das bisherige lokale Administrator-Passwort.
     > **Warum:** Der lokale Administrator wird beim Heraufstufen automatisch zum Domänen-Administrator.
 27. Die erste Anmeldung dauert länger («Bitte warten…»). Das ist normal.
-28. **VM → Snapshot → Take Snapshot…** → Name: `DC01-04-Domaene-lab-local`
+
 
 #### DHCP einrichten
 
@@ -164,7 +164,7 @@
 11. Klappe links **Forward-Lookupzonen → lab.local** auf.
 12. Doppelklicke rechts auf den Eintrag **dc01** (Typ **Host (A)**, Daten `10.10.10.10`).
 13. Hake ✅ **Entsprechenden Zeigereintrag (PTR) aktualisieren** an → **OK**.
-14. **VM → Snapshot → Take Snapshot…** → Name: `DC01-06-DNS-Reverse`
+
 
 
 <img width="415" height="233" alt="image" src="https://github.com/user-attachments/assets/beae7d6e-30e8-4c93-ab86-89f75310cc8c" />
@@ -213,6 +213,143 @@
 24. Klicke in VMware auf **VM → Install VMware Tools…**
 25. Öffne in der VM den Explorer → DVD-Laufwerk und starte `setup64.exe`.
 26. Wähle **Typical** → **Install** → **Neustart**.
-27. **VM → Snapshot → Take Snapshot…** → Name: `CLIENT01-01-Windows-installiert`
+27. Melde dich an **CLIENT01** als `lokaladmin` an.
+28. Öffne **Start → Einstellungen → Netzwerk und Internet → Ethernet**.
+29. Scroll nach unten zu den Eigenschaften und kontrollier diese Werte:
+    - ipv4 dhcp
+    - **IPv4-DNS-Server:** `10.10.10.10`
+30. Öffne **Start → Einstellungen → System → Info**.
+31. Klicke oben auf **Diesen PC umbenennen**.
+32. Gib `CLIENT01` ein → **Weiter** → **Jetzt neu starten**.
+33. Melde dich an **CLIENT01** als `lokaladmin` an.
+34. Öffne **Start → Einstellungen → System → Info**.
+35. Klicke unter **Verwandte Links** auf **Domäne oder Arbeitsgruppe**. Das Fenster **Systemeigenschaften** öffnet sich.
+36. Registerkarte **Computername** → **Ändern…**
+37. Wähle unter **Mitglied von** ● **Domäne** und gib `lab.local` ein → **OK**.
+38. Es erscheint ein Anmeldefenster. Melde dich dort an mit:
+    - **Benutzername:** `LAB\Administrator`
+    - **Passwort:** das Domänen-Administrator-Passwort von DC01
+
+    → **OK**
+39. Die Meldung «Willkommen in der Domäne lab.local.» erscheint → **OK**.
+40. Hinweis «Sie müssen den Computer neu starten…» → **OK**.
+41. **Schliessen** → **Jetzt neu starten**.
+42. Klicke im Anmeldebildschirm unten links auf **Anderer Benutzer**.
+43. Melde dich als `LAB\Administrator` an.
+44. Die erste Anmeldung dauert etwas länger, weil Windows ein neues Benutzerprofil anlegt.
+
+
+## Grundinfrastruktur – Schritt 4: Benutzer, Gruppen und OUs anlegen
+
+1. Öffne auf **DC01** im Server-Manager **Tools → Active Directory-Benutzer und -Computer**.
+2. Klicke im Menü auf **Ansicht → Erweiterte Features**, damit es einen Haken bekommt.
+   > **Warum:** Damit siehst du bei Benutzern die Registerkarte **Attribut-Editor**. Die brauchst du in Projekt 3.
+3. Mach einen Rechtsklick auf **lab.local** → **Neu → Organisationseinheit**.
+   - **Name:** `LAB`
+   - ✅ **Container vor zufälligem Löschen schützen** bleibt angehakt
+
+   → **OK**
+
+   > **Warum der Schutz:** Ein falscher Klick auf «Löschen» würde sonst die OU samt allen Benutzern darin entfernen.
+4. Mach einen Rechtsklick auf die neue OU **LAB** → **Neu → Organisationseinheit** und leg diese sechs OUs an (jeweils mit Schutz):
+   - `Admins`
+   - `Benutzer`
+   - `Computer`
+   - `Dienstkonten`
+   - `Gruppen`
+   - `Server`
+5. Mach einen Rechtsklick auf **LAB → Benutzer** → **Neu → Organisationseinheit** und leg diese drei OUs an:
+   - `IT`
+   - `HR`
+   - `Vertrieb`
+6. Mach einen Rechtsklick auf **LAB → Gruppen** → **Neu → Gruppe**.
+7. Trag ein:
+   - **Gruppenname:** `GG-IT-Admins`
+   - **Gruppenbereich:** ● **Global**
+   - **Gruppentyp:** ● **Sicherheit**
+
+   → **OK**
+8. Wiederhole die Schritte 1 und 2 für die anderen fünf Gruppen:
+   - `GG-HR`
+   - `GG-Vertrieb`
+   - `GG-App-Portainer`
+   - `GG-App-Grafana`
+   - `GG-App-Nextcloud`
+
+<img width="806" height="461" alt="image" src="https://github.com/user-attachments/assets/ffc7832c-2962-441c-9444-db28b8a4cdbd" />
+
+##### A) Benutzer anlegen (Beispiel Max, danach gleich für Erika und Hans)
+
+8. Mach in **Active Directory-Benutzer und -Computer** einen Rechtsklick auf **LAB → Benutzer → IT** → **Neu → Benutzer**.
+9. Trag ein:
+   - **Vorname:** `Max`
+   - **Nachname:** `Muster`
+   - **Vollständiger Name:** füllt sich selbst aus (Max Muster)
+   - **Benutzeranmeldename:** `max.muster`, daneben ist `@lab.local` gewählt
+   - Der **Prä-Windows-2000-Name** füllt sich selbst aus (`LAB\max.muster`)
+
+   → **Weiter**
+10. **Kennwort:**
+    - Setz ein Kennwort und speichere es im Passwort-Manager.
+    - ☐ **Benutzer muss Kennwort bei der nächsten Anmeldung ändern:** Haken entfernen
+
+    → **Weiter** → **Fertig stellen**
+
+    > **Warum ohne Kennwortwechsel:** In einer Firma setzt man den Haken, damit nur die Person selbst ihr Passwort kennt. Im Lab bist du alle Personen gleichzeitig, und für die Tests in Projekt 2 musst du die Passwörter kennen.
+11. Doppelklicke auf den neuen Benutzer **Max Muster** → Registerkarte **Allgemein** → **E-Mail:** `max.muster@lab.local` → **OK**.
+12. Wiederhole die Schritte 1 bis 4:
+    - für **Erika Musterfrau** in der OU **HR**
+    - für **Hans Muster** in der OU **Vertrieb**
+
+**Die Benutzer**
+
+| Vorname | Nachname   | Anmeldename        | E-Mail                       | OU                        |
+|---------|------------|--------------------|------------------------------|---------------------------|
+| Max     | Muster     | `max.muster`       | `max.muster@lab.local`       | LAB → Benutzer → IT       |
+| Erika   | Musterfrau | `erika.musterfrau` | `erika.musterfrau@lab.local` | LAB → Benutzer → HR       |
+| Hans    | Muster     | `hans.muster`      | `hans.muster@lab.local`      | LAB → Benutzer → Vertrieb |
+
+13. Klicke auf **LAB → Gruppen** und doppelklicke auf **GG-IT-Admins**.
+14. Registerkarte **Mitglieder** → **Hinzufügen…**
+15. Gib `max.muster` ein → **Namen überprüfen** (der Name wird unterstrichen) → **OK** → **OK**.
+16. Wiederhole die Schritte für alle Gruppen in der Tabelle oben. Mehrere Namen gibst du durch Strichpunkt getrennt ein, zum Beispiel `max.muster; hans.muster`.
+
+| Gruppe             | Mitglieder                                   |
+|--------------------|----------------------------------------------|
+| `GG-IT-Admins`     | max.muster                                   |
+| `GG-HR`            | erika.musterfrau                             |
+| `GG-Vertrieb`      | hans.muster                                  |
+| `GG-App-Portainer` | max.muster                                   |
+| `GG-App-Grafana`   | max.muster, hans.muster                      |
+| `GG-App-Nextcloud` | max.muster, erika.musterfrau, hans.muster    |
+
+
+## CLIENT01 verschieben und Anmeldung testen
+
+1. Öffne **Active Directory-Benutzer und -Computer**.
+2. Klicke links auf **lab.local → Computers**.
+3. Mach rechts einen Rechtsklick auf **CLIENT01** → **Verschieben…**
+4. Wähle **lab.local → LAB → Computer** → **OK**.
+5. Klicke links auf **LAB → Computer**. Dort steht jetzt **CLIENT01**.
+6. Melde dich auf **CLIENT01** ab (**Start → Benutzersymbol → Abmelden**).
+7. Klicke im Anmeldebildschirm auf **Anderer Benutzer**.
+8. Melde dich an mit:
+   - **Benutzername:** `LAB\max.muster`
+   - **Kennwort:** das Kennwort aus Teil 4c
+9. Die erste Anmeldung dauert länger, weil Windows ein neues Profil für Max anlegt.
+10. **Prüf das Konto.** 💻 (Testwerkzeug)
+    1. Drück <kbd>Windows-Taste</kbd> + <kbd>R</kbd>, gib `cmd` ein und drück <kbd>Enter</kbd>.
+    2. Gib `whoami` ein und drück <kbd>Enter</kbd>. Ergebnis: `lab\max.muster`
+    3. Schliess das Fenster.
+11. **Snapshot:** `Grundinfra-FERTIG`
+12. Fahr beide VMs herunter: zuerst **CLIENT01**, dann **DC01**. 
+
+
+
+Fertig
+
+
+
+
 
 
