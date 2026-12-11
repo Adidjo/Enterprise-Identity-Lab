@@ -1,6 +1,5 @@
 # Enterprise Identity Lab
 
-![Status](https://img.shields.io/badge/Status-in%20Arbeit-yellow)
 ![Plattform](https://img.shields.io/badge/Plattform-VMware%20Workstation-blue)
 ![Windows Server](https://img.shields.io/badge/Windows%20Server-AD%20DS%20%7C%20AD%20CS-0078D6)
 ![Authentik](https://img.shields.io/badge/SSO-Authentik-FD4B2D)
