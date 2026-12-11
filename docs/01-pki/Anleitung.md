@@ -7,7 +7,7 @@
 | 4 | Root-CA offline nehmen, Root-Zertifikat im AD veröffentlichen |
 | 5 | Zertifikatsvorlagen anpassen, Autoenrollment per GPO |
 | 6 | LDAPS am DC prüfen |
-| 7 | Funktion kontrollieren, Entscheidungen dokumentieren |
+| 7 | Funktion kontrollieren |
 
 
 
