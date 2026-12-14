@@ -45,29 +45,8 @@ flowchart LR
 
 Details: [Netzwerkplan](docs/netzwerkplan.md) · [Ressourcenplanung (RAM)](docs/ressourcenplanung.md)
 
----
-
-## Gezeigte Kompetenzen
-
-| Bereich | Inhalte |
-|---------|---------|
-| **Active Directory** | Domänenaufbau, OU-Design, Gruppen, GPOs, DNS, DHCP |
-| **PKI** | Zweistufige CA-Hierarchie, Offline-Root, CDP/AIA, Zertifikatsvorlagen, Autoenrollment, LDAPS |
-| **Identity & Access Management** | Single Sign-On, MFA (TOTP), OIDC, SAML, LDAP-Anbindung, gruppenbasierte Zugriffsregeln |
-| **Linux & Container** | Ubuntu Server, Docker, Docker Compose, Reverse Proxy mit TLS |
-| **Security Monitoring** | Wazuh SIEM, Sysmon, Windows-Eventlogs, Erkennungsregeln |
-| **Offensive & Defensive Security** | Password-Spraying, Kerberoasting, AD CS ESC1 sowie die passende Erkennung und Härtung |
-| **Härtung** | Windows LAPS, Protected Users, Tiering-Modell |
-| **Dokumentation** | Netzwerkplan, Entscheidungsprotokoll, Fehleranalyse, Abnahmekriterien |
 
 ---
-
-## Rahmenbedingungen
-
-- **Hardware:** Laptop mit 16 GB RAM (ca. 4 GB für das Host-System)
-- **Virtualisierung:** VMware Workstation Pro, isoliertes Host-only-Netz ohne Internet
-- **Betrieb:** Pro Projekt laufen nur die benötigten VMs
-- **Snapshots:** Vor jedem grösseren Schritt wird ein Snapshot angelegt
 
 ## Repository-Struktur
 
@@ -87,10 +66,4 @@ enterprise-identity-lab/
 └── screenshots/                  Screenshots pro Projekt
 ```
 
-## Sicherheitshinweis
 
-Dieses Lab läuft vollständig isoliert. Alle Angriffe in Projekt 3 richten sich ausschliesslich gegen die eigene Testumgebung. Das Repository enthält **keine Passwörter, privaten Schlüssel oder echten Personendaten**. Alle Benutzer sind fiktiv.
-
-## Autor
-
-**[Dein Name]** · [LinkedIn](https://www.linkedin.com/in/DEIN-PROFIL) · Ausbildung/Studium: [z. B. Informatiker EFZ Systemtechnik]
