@@ -7,14 +7,14 @@
 
 Nachbau einer kleinen Firmenumgebung in einem isolierten virtuellen Lab. Die Umgebung wird in drei aufeinander aufbauenden Projekten **aufgebaut, abgesichert, angegriffen und gehärtet**:
 
-| # | Projekt | Kurzbeschreibung | Status |
-|---|---------|------------------|--------|
-| 0 | [Grundinfrastruktur](docs/00-grundinfrastruktur/README.md) | Active Directory, DNS, DHCP, Windows-11-Client | ⬜ offen |
-| 1 | [Zweistufige PKI mit AD CS](docs/01-pki/README.md) | Offline-Root-CA, Issuing-CA, Autoenrollment, LDAPS | ⬜ offen |
-| 2 | [Single Sign-On mit Authentik und MFA](docs/02-sso/README.md) | AD als Benutzerquelle, TOTP, OIDC und SAML | ⬜ offen |
-| 3 | [Purple Team im eigenen AD](docs/03-purple-team/README.md) | Angriffe ausführen, mit Wazuh erkennen, härten | ⬜ offen |
+| # | Projekt | Kurzbeschreibung | 
+|---|---------|------------------|
+| 0 | [Grundinfrastruktur](docs/00-grundinfrastruktur/README.md) | Active Directory, DNS, DHCP, Windows-11-Client
+| 1 | [Zweistufige PKI mit AD CS](docs/01-pki/README.md) | Offline-Root-CA, Issuing-CA, Autoenrollment, LDAPS |
+| 2 | [Single Sign-On mit Authentik und MFA](docs/02-sso/README.md) | AD als Benutzerquelle, TOTP, OIDC und SAML |
+| 3 | [Purple Team im eigenen AD](docs/03-purple-team/README.md) | Angriffe ausführen, mit Wazuh erkennen, härten |
 
-> Status-Legende: ⬜ offen · 🟨 in Arbeit · ✅ abgeschlossen
+
 
 ---
 
