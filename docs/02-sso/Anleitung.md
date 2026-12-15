@@ -75,9 +75,8 @@ Erscheint «Please remove the installation medium, then press ENTER»: einfach E
 ```cmd
 ssh labadmin@10.10.10.20
 ````
-
 Frage zum Fingerabdruck → yes → Passwort eingeben.
-(Das klappt dank des Host-Adapters 10.10.10.1 aus der Grundinfrastruktur.)
+
 
 Adressen anzeigen:
 ```shell
