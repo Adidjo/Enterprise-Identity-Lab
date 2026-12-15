@@ -7,11 +7,9 @@
 | 4 | Root-CA offline nehmen, Root-Zertifikat im AD veröffentlichen |
 | 5 | Zertifikatsvorlagen anpassen, Autoenrollment per GPO |
 | 6 | LDAPS am DC prüfen |
-| 7 | Funktion kontrollieren |
 
 
-
-## Schritt 1
+# Schritt 1
 
 > **Welche VMs laufen müssen:** Für die Teile 1a bis 1d nur **ROOTCA**. Lass **DC01** und **CLIENT01** ausgeschaltet.
 
@@ -114,7 +112,7 @@
 <img width="1031" height="531" alt="image" src="https://github.com/user-attachments/assets/81c7f65b-5117-4f43-9820-f0add1d7deaa" />
 
 
-## Schritt 2
+# Schritt 2
 
 > Wir legen fest, welche Webadressen die Root-CA in die Zertifikate schreibt, die sie unterschreibt. Bei uns ist das genau eines: das Zertifikat der Issuing-CA **SUBCA01** aus Schritt 3. Es gibt zwei solche Adressen:
 
@@ -176,7 +174,7 @@
 
 
 
-## Schritt 3
+# Schritt 3
 
 > **Folgende VMs müssen laufen:**
 > - **DC01:** ja, zuerst starten. SUBCA01 braucht DNS und tritt der Domäne bei.
@@ -457,9 +455,219 @@ AlternateSignatureAlgorithm=0
 
 
 
-## Schritt 4
+# Schritt 4
+
+> - ROOTCA endgültig offline nehmen und den Erneuerungstermin notieren
+> - Root-Zertifikat im Active Directory veröffentlichen
+> - Prüfen, ob alle Domänengeräte der Root vertrauen
+
+> Welche VMs laufen müssen: DC01 (zuerst), SUBCA01 und für Teil 4c auch CLIENT01. ROOTCA bleibt aus.
+
+1. Prüf in VMware, ob **ROOTCA** ausgeschaltet ist (**Powered off**).
+2. Öffne auf **SUBCA01** im Explorer `C:\Windows\System32\CertSrv\CertEnroll`.
+3. Doppelklick auf `LAB Root CA.crl` → Registerkarte **Allgemein** → Notier dir das Datum bei **Nächste Aktualisierung**.
+4. Trag dir zwei Wochen vor diesem Datum eine Erinnerung in den Kalender ein:
+
+   ```text
+   ROOTCA: Sperrliste erneuern – ROOTCA starten → Gesperrte Zertifikate → Veröffentlichen → Neue Sperrliste → LAB Root CA.crl per Transfer-Disk nach SUBCA01 in C:\Windows\System32\CertSrv\CertEnroll kopieren → ROOTCA ausschalten
+   ```
+5. Mach einen Snapshot nur von **ROOTCA**: `ROOTCA-05-offline`
+
+> **Nun immernoch auf SUBCA01 als `LAB\Administrator`**
+
+6. Rechtsklick auf **Start** → **Ausführen** → `pkiview.msc` → **OK**
+   > `pkiview.msc` zeigt die ganze PKI der Domäne auf einen Blick und prüft, ob alle Adressen erreichbar sind.
+7. **Start** → `cmd` eingeben → Rechtsklick auf **Eingabeaufforderung** → **Als Administrator ausführen** → **Ja**
+8. Gib diesen Befehl ein (am besten kopieren) und drück <kbd>Enter</kbd>:
+
+   ```cmd
+   certutil -dspublish -f "C:\Windows\System32\CertSrv\CertEnroll\ROOTCA_LAB Root CA.crt" RootCA
+   ```
+
+   **Erwartetes Ergebnis:** Die letzte Zeile lautet sinngemäss
+
+   ```text
+   CertUtil: -dspublish-Befehl wurde erfolgreich ausgeführt.
+   ```
+9. Schliess die Eingabeaufforderung.
+
+<img width="704" height="282" alt="image" src="https://github.com/user-attachments/assets/a9215bf1-c0f4-453c-9f61-6f6ae3523320" />
 
 
+**Prüfen ob alle Domänengeräte der Root vertrauen:**
+10. Starte **CLIENT01**, oder starte ihn neu, falls er schon läuft.
+    > **Warum ein Neustart:** Beim Start holt der Computer die Gruppenrichtlinien und dabei auch die Zertifikate aus dem AD. So müssen wir nicht 90 Minuten warten.
+11. Melde dich als `LAB\Administrator` an.
+12. Rechtsklick auf **Start** → **Ausführen** → `certlm.msc` → **OK**
+13. **Vertrauenswürdige Stammzertifizierungsstellen → Zertifikate** steht **LAB Root CA**.
+14. Auf **DC01**: `certlm.msc` → **Vertrauenswürdige Stammzertifizierungsstellen** → **LAB Root CA** ist da. Falls nicht, **DC01** neu starten.
+
+
+# Schritt 5
+
+> **VMs:** DC01 (zuerst), SUBCA01. CLIENT01
+
+> - Drei eigene Zertifikatsvorlagen erstellen
+> - Vorlagen auf der CA freischalten
+> - Gruppenrichtlinie für die automatische Verteilung (Autoenrollment)
+> - Prüfen, ob DC01 und CLIENT01 ihre Zertifikate automatisch bekommen
+
+| Neue Vorlage | Kopie von | Für wen | Wozu |
+|--------------|-----------|---------|------|
+| **LAB-Computer** | Computer | alle Domänencomputer, zum Beispiel CLIENT01 | Der Computer weist sich mit einem Zertifikat aus (Auftrag: «automatisch an Computer verteilen») |
+| **LAB-DomainController** | Kerberos-Authentifizierung | Domänencontroller (DC01) | Grundlage für LDAPS in Schritt 6 |
+| **LAB-Webserver** | Webserver | IT-Admins, von Hand beantragt | HTTPS-Zertifikat für AUTH01 |
+
+> **Nun gehe auf SUBCA01, als `LAB\Administrator`**
+
+1. **Server-Manager → Tools → Zertifizierungsstelle**
+2. Klappe **LAB Issuing CA 01** auf → Rechtsklick **Zertifikatvorlagen** → **Verwalten**
+
+##### Nun für LAB-Computer Vorlage erstellen
+
+3. Rechtsklick auf **Computer** → **Doppelte Vorlage**
+4. Registerkarte **Kompatibilität:**
+   - **Zertifizierungsstelle:** `Windows Server 2016`
+   - **Zertifikatempfänger:** `Windows 10 / Windows Server 2016`
+
+   Die Hinweisfenster jeweils mit **OK** bestätigen
+
+   > **Warum:** Damit sind moderne Einstellungen freigeschaltet, zum Beispiel der Schlüsselspeicheranbieter. Alle unsere Geräte sind neuer als 2016.
+5. Registerkarte **Allgemein:**
+   - **Anzeigename:** `LAB-Computer`
+   - **Gültigkeitsdauer:** `1 Jahre`, **Erneuerungszeitraum:** `6 Wochen` (Standard, so lassen)
+6. Registerkarte **Antragstellername:**
+   - ● **Aus Informationen in Active Directory erstellen** (Standard, so lassen)
+7. Registerkarte **Sicherheit** → Eintrag **Domänencomputer** markieren:
+   - ✅ **Lesen**
+   - ✅ **Registrieren**
+   - ✅ **Automatisch registrieren**
+8. **OK**
+
+##### Nun für LAB-DomainController Vorlage erstellen
+
+9. Rechtsklick auf **Kerberos-Authentifizierung** → **Vorlage dupplizieren**
+10. Registerkarte **Kompatibilität:** oben, `Windows Server 2016` und unten `Windows 10 / Windows Server 2016`
+11. Registerkarte **Allgemein:**
+    - **Anzeigename:** `LAB-DomainController`
+    - **Gültigkeitsdauer:** `1 Jahre` (Standard, so lassen)
+12. Registerkarte **Sicherheit** → Eintrag **Domänencontroller** markieren:
+    - ✅ **Lesen**
+    - ✅ **Registrieren**
+    - ✅ **Automatisch registrieren**
+13. Registerkarte **Abgelöste Vorlagen** → **Hinzufügen…** → diese drei auswählen (mit <kbd>Strg</kbd> mehrere markieren) → **OK**:
+    - **Domänencontroller**
+    - **Domänencontrollerauthentifizierung**
+    - **Kerberos-Authentifizierung**
+
+    > **Warum:** Hat ein DC ein Zertifikat aus einer dieser alten Vorlagen, ersetzt er es automatisch durch unser neues. So hat jeder DC genau ein sauberes Zertifikat. LDAPS nimmt dann sicher das richtige.
+14. **OK**
+
+##### Nun für LAB-Webserver erstellen
+
+15. Rechtsklick auf **Webserver** → **Doppelte Vorlage**
+16. Registerkarte **Kompatibilität:**
+    - `Windows Server 2016`
+    - `Windows 10 / Windows Server 2016`
+17. Registerkarte **Allgemein:**
+    - **Anzeigename:** `LAB-Webserver`
+    - **Gültigkeitsdauer:** `1 Jahre`
+18. Registerkarte **Antragstellername:**
+    - ● **Informationen werden in der Anforderung angegeben** (Standard, so lassen)
+19. Registerkarte **Sicherheit** → **Hinzufügen…** → `GG-IT-Admins` → **Namen überprüfen** → **OK**
+20. Bei **GG-IT-Admins:** ✅ **Lesen**, ✅ **Registrieren**
+    - Kein Haken bei **Automatisch registrieren**
+21. **OK**
+
+##### Nun Vorlagen auf der CA freischalten
+
+22. Schliess die Konsole **Zertifikatvorlagen**.
+23. In der Konsole **Zertifizierungsstelle:** Klicke auf **Zertifikatvorlagen**. Die Liste rechts ist leer.
+24. Rechtsklick **Zertifikatvorlagen** → **Neu → Auszustellende Zertifikatvorlage**
+25. Markier mit <kbd>Strg</kbd> diese drei:
+    - `LAB-Computer`
+    - `LAB-DomainController`
+    - `LAB-Webserver`
+26. **OK**
+
+
+<img width="753" height="226" alt="image" src="https://github.com/user-attachments/assets/bbbbea7a-51bf-48cd-8dcc-b2aafadbb75f" />
+
+
+##### Nun auf DC01 Gruppenrichtlinie für Autoenrollment
+
+27. **Server-Manager → Tools → Gruppenrichtlinienverwaltung**
+28. Klappe links auf: **Gesamtstruktur: lab.local → Domänen → lab.local**
+29. Rechtsklick **lab.local** → **Gruppenrichtlinienobjekt hier erstellen und verknüpfen…**
+30. **Name:** `LAB-PKI-Autoenrollment` → **OK**
+31. Die neue GPO erscheint unter **lab.local**. Rechtsklick **LAB-PKI-Autoenrollment** → **Bearbeiten…**
+32. Im Editor links aufklappen:
+
+    **Computerkonfiguration → Richtlinien → Windows-Einstellungen → Sicherheitseinstellungen → Richtlinien für öffentliche Schlüssel**
+33. Doppelklick rechts auf **Zertifikatdienstclient – Automatische Registrierung**
+34. Einstellen:
+    - **Konfigurationsmodell:** **Aktiviert**
+    - ✅ **Abgelaufene Zertifikate erneuern, ausstehende Zertifikate aktualisieren und gesperrte Zertifikate entfernen**
+    - ✅ **Zertifikate, die Zertifikatvorlagen verwenden, aktualisieren**
+    - **Ablaufbenachrichtigung:** unverändert lassen
+
+    → **OK**
+35. Schliess den Editor.
+
+
+<img width="1024" height="560" alt="image" src="https://github.com/user-attachments/assets/735886af-ee9c-4e8e-a0b9-44371b8d0fde" />
+
+
+##### Nun prüfen, ob die Zertifikate automatisch ankommen
+
+36. **DC01** neu starten. Warte, bis der Anmeldebildschirm wieder da ist.
+37. **SUBCA01** neu starten.
+38. **CLIENT01** starten oder neu starten.
+39. Melde dich überall als `LAB\Administrator` an und warte nach der Anmeldung etwa 2 Minuten.
+    > **Warum warten:** Der Computer stellt seinen Antrag erst kurz nach dem Start im Hintergrund.
+
+**So prüfst du, ob es geklappt hat**
+
+###### Prüfung 1 – CLIENT01 hat sein Zertifikat (auf CLIENT01)
+
+40. Rechtsklick **Start** → **Ausführen** → `certlm.msc` → **OK**
+41. **Eigene Zertifikate → Zertifikate**
+42. Dort steht ein Zertifikat
+43. Doppelklick darauf → Registerkarte **Zertifizierungspfad:**
+
+    ```text
+    LAB Root CA
+      └─ LAB Issuing CA 01
+           └─ CLIENT01.lab.local
+    ```
+
+    Unten steht: «Dieses Zertifikat ist gültig.»
+
+    > Damit funktioniert die ganze Kette: Vertrauen in die Root, Unterschrift der Issuing-CA, Sperrlisten über HTTP.
+
+###### Prüfung 2 – DC01 hat sein DC-Zertifikat (auf DC01)
+
+44. `certlm.msc` → **Eigene Zertifikate → Zertifikate**
+45. Zertifikat mit Zertifikatvorlage **LAB-DomainController**, ausgestellt von **LAB Issuing CA 01**
+46. Doppelklick → **Details** → **Alternativer Antragstellername:** Dort stehen `DNS-Name=DC01.lab.local`, `DNS-Name=lab.local` und `DNS-Name=LAB`.
+
+
+# Schritt 6 
+Nun testen, ob DC01 verschlüsselte LDAP-Verbindungen (LDAPS) auf Port 636 annimmt. Dafür nutzt er das Zertifikat, das er in Schritt 5 automatisch bekommen hat.
+
+Nun auf DC01, als LAB\Administrator LDAPS Verbindung aufbauen und die Verbindung verschlüsselt
+Rechtsklick Start → Ausführen → ldp.exe → OK
+Menü Verbindung → Verbinden…
+Einstellen:
+Server: dc01.lab.local
+Port: 636
+✅ SSL
+→ OK
+
+Menü Verbindung → Binden…
+Hacken bei "Als aktuell angemeldeter Benutzer binden" klicken → OK
+
+<img width="1032" height="804" alt="image" src="https://github.com/user-attachments/assets/d3927477-40d8-4d23-a932-5a4914dea0a6" />
 
 
 
