@@ -230,7 +230,7 @@
 
 
 # Schritt 2
-
+> Alle Anwendungen auf AUTH01 (Authentik, Portainer, Grafana, Nextcloud) sollen über HTTPS mit einem Zertifikat aus deiner eigenen PKI erreichbar sein, und zwar ohne Browserwarnung. Das ist ein Abnahmekriterium von Projekt 2.
 
 
 
