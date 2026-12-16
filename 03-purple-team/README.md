@@ -9,3 +9,5 @@ Ein Mitarbeitender öffnet einen präparierten Anhang. Der Angreifer ist im Netz
 Die eigene Infrastruktur angreifen, die Angriffe mit einem SIEM erkennen und danach härten.
 
 ## Architektur
+
+<img width="2560" height="1280" alt="Architektur-Purple-Team" src="https://github.com/user-attachments/assets/8944a3bb-5a0e-4121-bca4-6d4030ef12e4" />
