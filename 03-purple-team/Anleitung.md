@@ -1,7 +1,7 @@
 # Schritte
 | Schritt | Inhalt |
 |:-------:|--------|
-| 1 | Netz vollständig isolieren ← **jetzt** |
+| 1 | Netz vollständig isolieren  |
 | 2 | Wazuh (SIEM) aufsetzen, Agents plus Sysmon auf die Windows-VMs ausrollen |
 | 3 | Absichtlich zwei Schwachstellen einbauen: ein schwaches Dienstkonto plus eine verwundbare Zertifikatsvorlage (ESC1) |
 | 4 | Runde 1 – Password-Spraying: angreifen → in Wazuh erkennen → härten |
