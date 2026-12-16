@@ -1261,9 +1261,73 @@
 
 > Im Moment darf jeder AD-Benutzer, der sich bei Authentik anmelden kann, jede Anwendung öffnen. Das ändern wir jetzt: Jede Anwendung wird an ihre GG-App-Gruppe aus dem AD gebunden. Danach kommt nur noch hinein, wer in dieser Gruppe ist.
 
-VMs: DC01, SUBCA01, AUTH01, CLIENT01. Handy bereithalten: erika und hans richten beim ersten Login TOTP ein.
+> **VMs:** DC01, SUBCA01, AUTH01, CLIENT01. Handy bereithalten: erika und hans richten beim ersten Login TOTP ein.
+
+##### Nun Gruppen an die Anwendungen binden
+
+> (**CLIENT01:** `https://auth.lab.local/if/admin/`, angemeldet als `akadmin`)
+
+###### Portainer
+
+1. Links **Applications → Applications** → auf den Namen **Portainer** klicken
+2. Registerkarte **Policy / Group / User Bindings** (bzw. **Richtlinien-/Gruppen-/Benutzerbindungen**)
+3. Auf **Create or Bind...** klicken
+4. **Bind a group** wählen
+   - **Group:** **GG-App-Portainer**
+   - ✅ **Enabled** (aktiviert) bleibt an
+5. → **Create** (bzw. **Erstellen**)
+6. In der Liste der Bindungen steht jetzt **Group GG-App-Portainer**.
+
+###### Grafana
+
+7. Dasselbe bei **Grafana** → Gruppe **GG-App-Grafana**
+
+###### Nextcloud
+
+8. Dasselbe bei **Nextcloud** → Gruppe **GG-App-Nextcloud**
+
+<img width="1127" height="198" alt="image" src="https://github.com/user-attachments/assets/6e9f739d-59dc-4ea8-ae19-d112860e2802" />
+
+> **Warum wir die Gruppen direkt binden und keine eigene «Richtlinie» schreiben:** Eine Gruppenbindung ist die einfachste Regel: «Mitglied ja oder nein». Richtlinien (Policies) braucht man erst für kompliziertere Bedingungen, zum Beispiel nur zu Bürozeiten oder nur aus einem bestimmten Netz.
+
+9. Links **Directory → Federation and Social login** → **LAB AD** → **Run sync again**
+
+   Damit ist sicher, dass Authentik die aktuellen Gruppenmitgliedschaften aus dem AD kennt.
+
+##### Prüfen
+
+> **Wichtig für jeden Test:** Nimm für jeden Benutzer ein neues InPrivate-Fenster und schliess das vorherige ganz. Sonst bist du noch als der vorherige Benutzer bei Authentik angemeldet, und der Test zeigt ein falsches Ergebnis.
+
+###### Test 1 – max.muster (IT)
+
+10. Neues InPrivate-Fenster → `https://auth.lab.local` → `max.muster` → Passwort → TOTP
+11. Auf der Startseite **My applications** siehst du alle drei Anwendungen.
+12. Öffne nacheinander **Portainer**, **Grafana** und **Nextcloud** → überall Zugriff.
+
+<img width="680" height="298" alt="image" src="https://github.com/user-attachments/assets/cfe58ed4-a0b4-4730-ac6e-465ac007136e" />
+
+###### Test 2 – hans.muster (Vertrieb)
+
+13. Neues InPrivate-Fenster → `https://auth.lab.local` → `hans.muster` → Passwort
+14. Hans hat noch kein TOTP → QR-Code scannen und Code eingeben (wie bei max in Schritt 5)
+15. **My applications** zeigt nur **Grafana** und **Nextcloud**. Portainer fehlt.
+16. Gib trotzdem `https://portainer.lab.local` ein → **Login with OAuth**
+17. Authentik zeigt **Permission denied** bzw. **Zugriff verweigert**. ✅ Die Gruppenregel greift.
+18. `https://grafana.lab.local` und `https://nextcloud.lab.local` → Zugriff
+
+<img width="432" height="285" alt="image" src="https://github.com/user-attachments/assets/4181beaa-e873-4e0f-bb62-92dbd8157c60" />
+
+<img width="585" height="472" alt="image" src="https://github.com/user-attachments/assets/d16bb0da-1d45-49f4-972f-95ffcd0bc9eb" />
+
+###### Test 3 – erika.musterfrau (HR)
+
+19. Neues InPrivate-Fenster → `https://auth.lab.local` → `erika.musterfrau` → Passwort → TOTP einrichten
+20. **My applications** zeigt nur **Nextcloud**
+21. **Portainer** und **Grafana** → Zugriff verweigert. **Nextcloud** → Zugriff
+
+<img width="339" height="300" alt="image" src="https://github.com/user-attachments/assets/05bd6805-545f-4e4c-8315-27b3518ed32a" />
 
 
 
-
+Fertig.
 
