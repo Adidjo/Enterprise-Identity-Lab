@@ -1,6 +1,5 @@
 # Runde 3 – AD CS ESC1
 
-[← Zurück zu Projekt 3](../03-purple-team/README.md)
 
 | | |
 |---|---|
@@ -51,6 +50,4 @@ Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
 | Angriff erfolgreich | ja | |
 | Von Wazuh erkannt | | |
 
-## 6. Erkenntnisse
 
-- …
