@@ -10,6 +10,9 @@ Eine funktionierende Windows-Domäne **lab.local** als Basis für alle weiteren 
 
 ## Organistationseinheit
 
+<img width="1568" height="1062" alt="image" src="https://github.com/user-attachments/assets/9cded6f7-ba87-47e5-adbc-f6e804c880fd" />
+
 
 ## Sicherheitsgruppen Mitglieder
 
+<img width="1568" height="1466" alt="image" src="https://github.com/user-attachments/assets/60dfa801-893f-4f05-858c-16c4dd4097fe" />
