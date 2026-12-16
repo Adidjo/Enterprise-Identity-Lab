@@ -319,8 +319,6 @@
 
 <img width="562" height="749" alt="image" src="https://github.com/user-attachments/assets/f75289cf-bd4d-4e39-98b2-a0d506b84c4d" />
 
-<img width="848" height="349" alt="image" src="https://github.com/user-attachments/assets/77605b84-c39f-4419-a4cb-f2e78d6e53a9" />
-
 > Das Passwort kommt in den Passwort-Manager.
 
 ##### Auf AUTH01 verbinden
