@@ -176,5 +176,3 @@ Rechtsklick auf Sysmon.zip → Alle extrahieren… → Ziel Desktop\Lab-Install\
 
 
 
-
-
