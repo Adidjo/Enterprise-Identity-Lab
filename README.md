@@ -9,10 +9,10 @@ Nachbau einer kleinen Firmenumgebung in einem isolierten virtuellen Lab. Die Umg
 
 | # | Projekt | Kurzbeschreibung | 
 |---|---------|------------------|
-| 0 | [Grundinfrastruktur](docs/00-grundinfrastruktur/README.md) | Active Directory, DNS, DHCP, Windows-11-Client
-| 1 | [Zweistufige PKI mit AD CS](docs/01-pki/README.md) | Offline-Root-CA, Issuing-CA, Autoenrollment, LDAPS |
-| 2 | [Single Sign-On mit Authentik und MFA](docs/02-sso/README.md) | AD als Benutzerquelle, TOTP, OIDC und SAML |
-| 3 | [Purple Team im eigenen AD](docs/03-purple-team/README.md) | Angriffe ausführen, mit Wazuh erkennen, härten |
+| 0 | [Grundinfrastruktur](00-grundinfrastruktur/README.md) | Active Directory, DNS, DHCP, Windows-11-Client
+| 1 | [Zweistufige PKI mit AD CS](01-pki/README.md) | Offline-Root-CA, Issuing-CA, Autoenrollment, LDAPS |
+| 2 | [Single Sign-On mit Authentik und MFA](02-sso/README.md) | AD als Benutzerquelle, TOTP, OIDC und SAML |
+| 3 | [Purple Team im eigenen AD](03-purple-team/README.md) | Angriffe ausführen, mit Wazuh erkennen, härten |
 
 
 
