@@ -10,25 +10,8 @@ Einmal mit dem AD-Konto plus MFA anmelden und Zugriff auf mehrere Anwendungen er
 
 ## Architektur
 
-```mermaid
-flowchart LR
-    USER["Benutzer auf CLIENT01"] -- "HTTPS 443" --> RP
-    subgraph AUTH01["AUTH01 · 10.10.10.20 · Docker"]
-        RP["Reverse Proxy<br/>Zertifikat von SUBCA01"]
-        AK["Authentik<br/>Server + Worker + PostgreSQL"]
-        PT["Portainer"]
-        GF["Grafana"]
-        NC["Nextcloud"]
-        RP --> AK
-        RP --> PT
-        RP --> GF
-        RP --> NC
-    end
-    AK -- "LDAPS 636" --> DC01["DC01<br/>Benutzer und Gruppen"]
-    PT -. "OIDC" .-> AK
-    GF -. "OIDC" .-> AK
-    NC -. "SAML" .-> AK
-```
+<img width="1568" height="448" alt="dark" src="https://github.com/user-attachments/assets/30ca15e9-9f11-4cf5-8dfa-db543101e065" />
+
 
 ## Beteiligte VMs
 
