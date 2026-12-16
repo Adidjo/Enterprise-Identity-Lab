@@ -15,7 +15,7 @@ Eine funktionierende Windows-Domäne **lab.local** als Basis für alle weiteren 
 
 
 
-## Sicherheitsgruppen Mitglieder
+## Sicherheitsgruppen und deren Mitglieder
 
 <img width="1037" height="423" alt="AD-Sicherheitsgruppen (1)" src="https://github.com/user-attachments/assets/f24ccfff-bee9-4433-a99a-00b2eaa7b0cb" />
 
