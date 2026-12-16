@@ -518,7 +518,61 @@
 
 
 # Schritt 3
+> Wir installieren Authentik, die zentrale Anmeldestelle (Identity Provider) des Labs. Danach machen wir es über den Reverse Proxy unter https://auth.lab.local erreichbar und richten den Administrator ein.
 
+> VMs: DC01, SUBCA01, AUTH01 und CLIENT01.
 
+Nun Authentik herunterladen, Geheimnisse erzeugen und starten SSH vom Laptop: ssh labadmin@10.10.10.20)
+
+Ordner anlegen:
+bash
+mkdir -p ~/docker/authentik && cd ~/docker/authentik
+Offizielle Compose-Datei herunterladen:
+bash
+wget https://docs.goauthentik.io/compose.yml
+Datenbankpasswort und geheimen Schlüssel erzeugen und in .env schreiben:
+bash
+echo "PG_PASS=$(openssl rand -base64 36 | tr -d '\n')" >> .env
+echo "AUTHENTIK_SECRET_KEY=$(openssl rand -base64 60 | tr -d '\n')" >> .env
+
+openssl rand erzeugt zufällige Zeichen. >> .env hängt die Zeile an die Datei .env an. Docker Compose liest diese Datei beim Start automatisch und setzt die Werte in die Compose-Datei ein.
+
+Die .env vor anderen Benutzern schützen:
+bash
+chmod 600 .env
+Override-Datei erstellen:
+bash
+nano compose.override.yml
+
+Inhalt:
+
+yaml
+services:
+  server:
+    container_name: authentik-server
+    networks:
+      - default
+      - proxy
+
+networks:
+  proxy:
+    external: true
+
+Speichern: Strg+O → Enter, Beenden: Strg+X
+
+Images herunterladen und starten:
+bash
+docker compose pull
+docker compose up -d
+
+> Der Download dauert ein paar Minuten. Beim ersten Start richtet Authentik seine Datenbank ein, das dauert noch einmal 1 bis 2 Minuten.
+
+Status prüfen. Warte, bis bei allen drei Containern healthy steht:
+bash
+docker compose ps
+
+Steht dort noch «starting», warte eine Minute und frag noch einmal.
+
+Proxy-Host auth.lab.local in NPM auf Laptop Browser: http://10.10.10.20:81
 
 
