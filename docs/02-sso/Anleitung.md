@@ -230,12 +230,277 @@
 
 
 # Schritt 2
-> Alle Anwendungen auf AUTH01 (Authentik, Portainer, Grafana, Nextcloud) sollen über HTTPS mit einem Zertifikat aus deiner eigenen PKI erreichbar sein, und zwar ohne Browserwarnung. Das ist ein Abnahmekriterium von Projekt 2.
+> Alle Anwendungen auf AUTH01 (Authentik, Portainer, Grafana, Nextcloud) sollen über HTTPS mit einem Zertifikat aus deiner eigenen PKI erreichbar sein, und zwar ohne Browserwarnung.
+
+> VMs: DC01, AUTH01, SUBCA01 & CLIENT01
+
+Nun auf DC01 gehen
+Server-Manager → Tools → DNS → DC01 → Forward-Lookupzonen → lab.local
+Rechtsklick lab.local → Neuer Host (A oder AAAA)…
+Name: auth01
+IP-Adresse: 10.10.10.20
+✅ Zugehörigen Zeigereintrag (PTR) erstellen
+→ Host hinzufügen → OK → Fertig
+Rechtsklick lab.local → Neuer Alias (CNAME)…
+Aliasname: auth
+Zielhost: auth01.lab.local
+→ OK
+Wiederhole Schritt 3 für portainer, grafana, nextcloud und npm.
+
+Nun auf Auth01: ping -c 2 grafana.lab.local
+> Erwartet: Antwort von auth01.lab.local (10.10.10.20).
 
 
+Gemeinsames Docker-Netz anlegen:
+```shell
+docker network create proxy
+````
+Ordner für NPM anlegen und hineinwechseln:
+bash
+mkdir -p ~/docker/npm && cd ~/docker/npm
+
+Ab jetzt bekommt jede Anwendung ihren eigenen Ordner unter ~/docker/. So bleibt es übersichtlich.
+
+Compose-Datei mit dem Texteditor nano erstellen:
+bash
+nano docker-compose.yml
+
+Füge diesen Inhalt ein (Rechtsklick ins Terminal fügt ein):
+
+yaml
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:2.17.1
+    container_name: npm
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81"
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+
+Speichern: Strg+O → Enter. Beenden: Strg+X.
+
+Starten:
+bash
+docker compose up -d
+
+up startet alles aus der Compose-Datei. -d bedeutet «im Hintergrund». Beim ersten Mal wird das Image heruntergeladen.
+
+Den Start beobachten:
+bash
+docker compose logs -f
+
+> Beim ersten Start richtet NPM sich ein. Laut Anleitung werden dabei JWT-Schlüssel erzeugt, die Datenbank angelegt und ein Standard-Administrator erstellt. Warte, bis keine neuen Zeilen mehr erscheinen, dann Strg+C. (Strg+C beendet nur die Anzeige, der Container läuft weiter.)
+
+Öffne http://10.10.10.20:81.
+Warum die IP: Dein Laptop nutzt nicht den DNS von DC01 und kennt darum keine Namen wie npm.lab.local. Die Namen testen wir später auf CLIENT01.
+
+Je nachdem, was erscheint:
+Ein Formular zum Einrichten des ersten Benutzers: Name Lab Admin, E-Mail admin@lab.local, ein starkes Passwort → speichern.
+Eine Anmeldemaske: Melde dich mit admin@example.com und dem Passwort changeme an. NPM verlangt danach eine echte E-Mail-Adresse und ein starkes Passwort → E-Mail admin@lab.local, starkes Passwort. dev
+
+<img width="562" height="749" alt="image" src="https://github.com/user-attachments/assets/f75289cf-bd4d-4e39-98b2-a0d506b84c4d" />
+
+<img width="848" height="349" alt="image" src="https://github.com/user-attachments/assets/77605b84-c39f-4419-a4cb-f2e78d6e53a9" />
+
+Das Passwort kommt in den Passwort-Manager.
+
+Auf AUTH01 verbinden 
+Ordner für die Zertifikate anlegen:
+bash
+mkdir -p ~/certs && cd ~/certs
+Schlüssel und Anforderung erzeugen (den ganzen Block auf einmal kopieren):
+```shell
+openssl req -new -newkey rsa:2048 -nodes \
+  -keyout auth01.key -out auth01.csr \
+  -subj "/CN=auth.lab.local/O=LAB" \
+  -addext "subjectAltName=DNS:auth01.lab.local,DNS:auth.lab.local,DNS:portainer.lab.local,DNS:grafana.lab.local,DNS:nextcloud.lab.local,DNS:npm.lab.local"
+````
+Den Schlüssel schützen, sodass nur labadmin ihn lesen darf:
+bash
+chmod 600 auth01.key
+Die Anforderung anzeigen:
+bash
+cat auth01.csr
+
+Markier den ganzen Text von -----BEGIN CERTIFICATE REQUEST----- bis -----END CERTIFICATE REQUEST----- mit der Maus und kopier ihn mit Strg+Shift+C.
+
+Nun auf SUBCA01 als LAB\Administrator
+Leg im Explorer den Ordner C:\Zertifikate an.
+Öffne den Editor und füg den kopierten Text ein (Strg+V).
+(Das Kopieren vom Laptop in die VM klappt dank der VMware Tools.)
+Datei → Speichern unter…
+Ordner: C:\Zertifikate
+Dateiname: auth01.csr
+Dateityp: Alle Dateien (*.*)
+Codierung: ANSI
+→ Speichern
+
+Leg im Explorer den Ordner C:\Zertifikate an.
+Öffne den Editor und füg den kopierten Text ein (Strg+V).
+(Das Kopieren vom Laptop in die VM klappt dank der VMware Tools.)
+Datei → Speichern unter…
+Ordner: C:\Zertifikate
+Dateiname: auth01.csr
+Dateityp: Alle Dateien (*.*)
+Codierung: ANSI
+→ Speichern
+
+C) Zertifikat ausstellen 💻 (auf SUBCA01)
+
+Warum ein Befehl: Eine Unternehmens-CA ohne Webregistrierung hat keine Oberfläche, um eine fertige Anforderungsdatei mit einer Vorlage einzureichen. Der Befehl certreq erledigt genau das.
+
+Start → cmd → Eingabeaufforderung öffnen (normal, nicht als Administrator)
+Eingeben:
+text
+certreq -submit -attrib "CertificateTemplate:LAB-Webserver" C:\Zertifikate\auth01.csr C:\Zertifikate\auth01.cer
+Ein Fenster Zertifizierungsstelle auswählen erscheint → LAB Issuing CA 01 → OK
+Erwartete Ausgabe:
+text
+RequestId: …
+Certificate retrieved(Issued) Issued
+
+(«Issued» heisst: Die CA hat das Zertifikat sofort ausgestellt, weil die Vorlage keine Genehmigung verlangt.)
+
+D) Zertifikat prüfen (auf SUBCA01)
+
+Doppelklick auf C:\Zertifikate\auth01.cer
+Registerkarte	Feld	Muss stehen
+Allgemein	Ausgestellt für	auth.lab.local
+Allgemein	Ausgestellt von	LAB Issuing CA 01
+Details	Alternativer Antragstellername	alle sechs DNS-Namen (auth01, auth, portainer, grafana, nextcloud, npm)
+Details	Erweiterte Schlüsselverwendung	Serverauthentifizierung
+Zertifizierungspfad		LAB Root CA → LAB Issuing CA 01 → auth.lab.local, «Dieses Zertifikat ist gültig»
+
+Im selben Fenster
+Registerkarte Zertifizierungspfad → LAB Issuing CA 01 markieren → Zertifikat anzeigen
+Details → In Datei kopieren… → Weiter
+● Base-64-codiert X.509 (.CER) → Weiter
+Dateiname: C:\Zertifikate\issuing.cer → Weiter → Fertig stellen → OK
+Dasselbe für LAB Root CA → C:\Zertifikate\root.cer
+Schliess alle Zertifikatfenster.
+Erstelle im Editor eine neue Datei:
+Öffne issuing.cer mit dem Editor (Rechtsklick → Öffnen mit → Editor), alles markieren (Strg+A), kopieren und in die neue Datei einfügen.
+Darunter den Inhalt von root.cer einfügen.
+Speichern als C:\Zertifikate\chain.pem (Dateityp Alle Dateien, Codierung ANSI).
+
+Die Datei sieht dann so aus:
+
+text
+-----BEGIN CERTIFICATE-----
+… (LAB Issuing CA 01) …
+-----END CERTIFICATE-----
+-----BEGIN CERTIFICATE-----
+… (LAB Root CA) …
+-----END CERTIFICATE-----
+
+Reihenfolge: zuerst die Issuing-CA, dann die Root. So baut der Browser die Kette von unten nach oben.
+
+certreq speichert auth01.cer bereits im Textformat (Base64). Darum musst du es nicht extra exportieren.
+
+Leg auf dem Laptop den Ordner C:\Lab\certs an.
+auth01.cer und chain.pem: Öffne beide auf SUBCA01 im Editor, kopiere den Inhalt und speichere ihn auf dem Laptop im Editor unter demselben Namen in C:\Lab\certs.
+Den Schlüssel von AUTH01 holen: Öffne auf dem Laptop ein neues Terminal (nicht die SSH-Sitzung) 💻:
+powershell
+scp labadmin@10.10.10.20:~/certs/auth01.key C:\Lab\certs\
+
+scp kopiert Dateien über SSH, also verschlüsselt.
+
+So prüfst du, ob es geklappt hat
+In C:\Lab\certs auf dem Laptop liegen drei Dateien: auth01.key, auth01.cer und chain.pem.
+auth01.key beginnt mit -----BEGIN PRIVATE KEY-----.
+auth01.cer beginnt mit -----BEGIN CERTIFICATE-----.
+chain.pem enthält zwei Blöcke BEGIN CERTIFICATE.
+
+Nun Zertifikat in NPM hochladen und HTTPS testen
+
+Browser auf dem Laptop: http://10.10.10.20:81
+
+Klicke oben im Menü auf Certificates.
+Klicke rechts oben auf Add Certificate und wähle Custom Certificate.
+Ausfüllen:
+Name: LAB Webserver AUTH01
+Certificate Key: C:\Lab\certs\auth01.key
+Certificate: C:\Lab\certs\auth01.cer
+Intermediate Certificate: C:\Lab\certs\chain.pem
+→ Save
+In der Liste unter Certificates erscheint LAB Webserver AUTH01 mit dem Ablaufdatum in etwa einem Jahr.
+
+<img width="854" height="402" alt="image" src="https://github.com/user-attachments/assets/5db99eac-fd4e-4c27-8e3b-501b8a469f7a" />
+
+Nun Proxy-Host für npm.lab.local anlegen
+
+Klicke oben auf Hosts → Proxy Hosts.
+(Oder klicke auf dem Dashboard auf die grüne Kachel 0 Proxy Hosts.)
+Klicke rechts oben auf Add Proxy Host.
+Registerkarte Details:
+Domain Names: npm.lab.local → Enter
+Scheme: http
+Forward Hostname / IP: 127.0.0.1
+Forward Port: 81
+✅ Block Common Exploits
+✅ Websockets Support
+
+> Warum http und 127.0.0.1:81: Hinter dem Proxy bleibt die Verbindung intern im Container, dort braucht es keine Verschlüsselung. 127.0.0.1 bedeutet «ich selbst», also die Oberfläche von NPM im selben Container.
+
+Registerkarte SSL:
+SSL Certificate: LAB Webserver AUTH01
+✅ Force SSL
+✅ HTTP/2 Support
+HSTS: aus lassen
+→ Save
+
+> Warum Force SSL: Wer http://npm.lab.local eingibt, wird automatisch auf https:// umgeleitet. So läuft nie etwas unverschlüsselt.
+> Warum HSTS aus: HSTS zwingt den Browser auf Dauer zu HTTPS. Bei einem Fehler im Lab kommst du dann nicht mehr auf die Seite, bis du den Browserspeicher löschst.
+
+In der Liste unter Proxy Hosts steht npm.lab.local mit dem Status Online. Auf dem Dashboard steht jetzt 1 Proxy Hosts.
+
+<img width="830" height="197" alt="image" src="https://github.com/user-attachments/assets/aae76fc9-b7a2-4c40-908a-e3bdca4689c1" />
 
 
+Nun prüfen ob es funktioniert:
 
+Melde dich an CLIENT01 als LAB\max.muster an.
+Öffne Microsoft Edge → https://npm.lab.local
+
+Prüfung 1 – Keine Warnung
+Die Anmeldeseite von NPM erscheint direkt, ohne die Meldung «Ihre Verbindung ist nicht privat».
+Links in der Adresszeile ist das Schloss-Symbol.
+
+Prüfung 2 – Das richtige Zertifikat
+Klicke auf das Schloss → Verbindung ist sicher → Zertifikat-Symbol (Zertifikat anzeigen)
+Registerkarte Allgemein:
+Ausgestellt für: auth.lab.local
+Ausgestellt von: LAB Issuing CA 01
+
+<img width="545" height="328" alt="image" src="https://github.com/user-attachments/assets/2d5099fa-bfe9-40d3-9e0b-25de29175fd9" />
+
+
+Registerkarte Details → Zertifikathierarchie:
+
+<img width="552" height="252" alt="image" src="https://github.com/user-attachments/assets/f4aab3f1-e287-44a8-b8a7-ccdf2106c756" />
+
+Prüfung 3 – Umleitung auf HTTPS
+Gib http://npm.lab.local ein (mit http). Edge springt automatisch auf https://npm.lab.local.
+
+
+Nun aufräumen
+Lösch auf dem Laptop die Datei C:\Lab\certs\auth01.key.
+Der Schlüssel liegt jetzt sicher in NPM und auf AUTH01. Eine Kopie auf dem Laptop ist nur ein unnötiges Risiko.
+
+Nun Snapshot auf AUTH01: AUTH01-04-HTTPS
+
+
+# Schritt 3
 
 
 
