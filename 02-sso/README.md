@@ -10,7 +10,8 @@ Einmal mit dem AD-Konto plus MFA anmelden und Zugriff auf mehrere Anwendungen er
 
 ## Architektur
 
-<img width="1568" height="448" alt="dark" src="https://github.com/user-attachments/assets/30ca15e9-9f11-4cf5-8dfa-db543101e065" />
+<img width="2556" height="1206" alt="Architektur-SSO" src="https://github.com/user-attachments/assets/8e9aff9c-4cba-4fff-bcad-1e0ff1c89ee6" />
+
 
 
 
