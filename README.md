@@ -20,4 +20,5 @@ Nachbau einer kleinen Firmenumgebung in einem isolierten virtuellen Lab. Die Umg
 
 ## Architektur
 
-<img width="4600" height="1890" alt="Gesamtuebersicht (1)" src="https://github.com/user-attachments/assets/edfa9dce-faec-4580-89f4-fecdee3ea5d8" />
+<img width="4600" height="1890" alt="Gesamtuebersicht (2)" src="https://github.com/user-attachments/assets/d0ebefe8-19b9-4c06-b803-e8c205fe2e8f" />
+
