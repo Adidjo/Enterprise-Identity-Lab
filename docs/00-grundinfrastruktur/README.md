@@ -11,5 +11,5 @@ Eine funktionierende Windows-Domäne **lab.local** als Basis für alle weiteren 
 ## Organistationseinheit
 
 
-## Ss
+## Sicherheitsgruppen Mitglieder
 
