@@ -10,4 +10,5 @@ Die eigene Infrastruktur angreifen, die Angriffe mit einem SIEM erkennen und dan
 
 ## Architektur
 
-<img width="2560" height="1280" alt="Architektur-Purple-Team" src="https://github.com/user-attachments/assets/8944a3bb-5a0e-4121-bca4-6d4030ef12e4" />
+<img width="2560" height="1280" alt="Architektur-Purple-Team (1)" src="https://github.com/user-attachments/assets/c0e186b0-dd64-4cec-a5f9-b06919d11cf1" />
+
