@@ -45,7 +45,7 @@ Name: WAZUH01
 Storage path: dein VM-Ordner (wie bei den anderen VMs)
 Import klicken. Erscheint eine Meldung über «failed compliance / retry», klickst du auf Retry.
 Nach dem Import die VM nicht starten. Rechtsklick auf WAZUH01 → Settings
-Memory: auf 4096 MB stellen (4 GB. Mehr liegt bei 16 GB Laptop nicht drin, 4 GB ist das Minimum für Wazuh.)
+Memory: auf 6144 MB stellen
 Processors: auf 2 stellen
 Network Adapter: auf Custom: VMnet2 stellen. Einen zweiten Adapter, falls vorhanden → Remove.
 OK
@@ -112,6 +112,59 @@ sudo reboot
 jetzt 
 ip -br a
 > Jetzt sollte man die IP 10.10.10.30 haben
+
+
+Nun Dashboard öffnen und DNS-Eintrag prüfen
+(DC01) DNS-Manager → DC01 → Forward-Lookupzonen → lab.local
+Rechtsklick in die Liste → Neuer Host (A oder AAAA)… → Name wazuh → IP 10.10.10.30 → Haken bei Verknüpften PTR-Eintrag erstellen → Host hinzufügen → Fertig
+Gibt es zwei Einträge «wazuh» mit verschiedenen IPs, löschst du den falschen mit Rechtsklick → Löschen.
+
+CLIENT01 starten und als LAB\max.muster anmelden
+Startmenü → cmd → Eingabeaufforderung öffnen
+
+ipconfig /flushdns
+
+> Damit vergisst CLIENT01 alte Namensantworten.
+
+nslookup wazuh.lab.local
+
+> Unter Name muss wazuh.lab.local stehen und unter Address 10.10.10.30.
+
+
+Nun Passwort anpassen von admin
+sudo find / -name "wazuh-passwords-tool.sh" 2>/dev/null
+> Pfad kopieren
+
+sudo bash /usr/share/wazuh-indexer/tools/wazuh-passwords-tool.sh -u admin -p
+> Pfad anpassen
+
+Edge öffnen → https://wazuh.lab.local
+Edge zeigt eine Zertifikatswarnung. Klick Erweitert → Weiter zu wazuh.lab.local (unsicher).
+Wazuh bringt ein eigenes Zertifikat mit, das nicht von unserer PKI stammt. Wir binden es bewusst nicht an, weil das nicht zum Auftrag gehört.
+Anmelden:
+Benutzer: admin
+Passwort: DeinPasswort
+
+<img width="1029" height="781" alt="image" src="https://github.com/user-attachments/assets/fe262097-5377-47ea-bd5e-ec31c72877c8" />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
