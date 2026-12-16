@@ -8,9 +8,7 @@ Eine zweistufige Zertifizierungsstelle (Offline-Root-CA plus Issuing-CA), die au
 
 ## Architektur
 
-<img width="3350" height="2900" alt="Netzwerkdiagramm-Grundinfrastruktur-PKI (1)" src="https://github.com/user-attachments/assets/7646632f-d305-484b-8edb-bdabfe3f847f" />
-
-
+<img width="2560" height="1280" alt="Architektur-PKI" src="https://github.com/user-attachments/assets/32857393-87cb-459a-84b5-4fbb11f2ac95" />
 
 
 ## Ablauf
