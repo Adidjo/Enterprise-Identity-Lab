@@ -784,7 +784,421 @@
 
 # Schritt 6
 
+> Wir installieren drei Anwendungen auf AUTH01 und verbinden jede mit Authentik. Danach meldet man sich in keiner der drei mehr mit einem eigenen Konto an, sondern immer über Authentik: einmal mit AD-Passwort und TOTP-Code.
+
 > VMs: DC01, SUBCA01, AUTH01, CLIENT01.
+
+Nun CA-Kette auf AUTH01 ablegen
+
+Auf Laptop Terminal aber keine SSH-Sitzung
+Kopier die Kette auf AUTH01:
+powershell
+scp C:\Lab\certs\chain.pem labadmin@10.10.10.20:~/docker/lab-ca.pem
+
+Die Datei lab-ca.pem nutzen ab jetzt alle Anwendungen, die Authentik direkt ansprechen müssen.
+
+Nun Portainer installieren (SSH auf AUTH01)
+Ordner anlegen:
+bash
+mkdir -p ~/docker/portainer && cd ~/docker/portainer
+Compose-Datei erstellen:
+bash
+nano docker-compose.yml
+
+Inhalt:
+
+yaml
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/data
+      - ../lab-ca.pem:/certs/lab-ca.pem:ro
+    environment:
+      SSL_CERT_FILE: /certs/lab-ca.pem
+    dns:
+      - 10.10.10.10
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+
+Starten:
+bash
+docker compose up -d
+
+
+Nun Proxy-Host in NPM (Laptop: http://10.10.10.20:81)
+Hosts → Proxy Hosts → Add Proxy Host
+Details: Domain portainer.lab.local · Scheme http · Forward Hostname portainer · Port 9000 · ✅ Block Common Exploits · ✅ Websockets Support
+SSL: LAB Webserver AUTH01 · ✅ Force SSL · ✅ HTTP/2 Support
+→ Save
+
+<img width="846" height="438" alt="image" src="https://github.com/user-attachments/assets/40259e31-ba30-48f9-8765-91b6861f122b" />
+
+
+Nun Portainer-Administrator anlegen 
+Portainer neu starten (SSH auf AUTH01):
+bash
+docker restart portainer
+
+Ab hier laufen 5 Minuten.
+
+Den neuen Setup-Token auslesen:
+bash
+docker logs portainer 2>&1 | grep -i token
+
+Stehen mehrere Zeilen da, nimm die unterste. Das ist der Token nach dem Neustart, die älteren gelten nicht mehr.
+Markier nur den Token (die lange Zeichenfolge) und kopier ihn mit Strg+Shift+C.
+
+<img width="936" height="122" alt="image" src="https://github.com/user-attachments/assets/417e097f-5ab2-4020-abfd-cb283ab9e13a" />
+
+
+(CLIENT01, Edge) https://portainer.lab.local 
+Ausfüllen:
+Username: admin
+Password und Confirm password: das vorbereitete Passwort
+Setup token: den kopierten Token einfügen
+→ Create user
+Get Started. Portainer verbindet sich mit dem Docker auf AUTH01 (Umgebung «local»).
+
+Klappt es wieder nicht rechtzeitig: Fang einfach bei Schritt 9 neu an. Es geht dabei nichts kaputt.
+
+Warum ein lokaler Administrator trotz SSO: Er ist der Notfallzugang, falls Authentik einmal ausfällt. Im Alltag meldet man sich über SSO an.
+
+Nun Application und Provider in Authentik (CLIENT01: https://auth.lab.local/if/admin/)
+
+Applications → Applications → New Application (Assistent)
+Application:
+Name: Portainer
+Slug: portainer
+Launch URL (unter UI settings): https://portainer.lab.local/
+→ Next
+Provider type: OAuth2/OpenID Connect → Next
+Configure the Provider:
+Name: Vorschlag übernehmen
+Authorization flow: default-provider-authorization-implicit-consent
+Client type: Confidential
+Client ID und Client Secret → beide kopieren und im Editor auf dem Laptop zwischenspeichern
+Redirect URIs: Strict · Typ Authorization (falls angezeigt) · https://portainer.lab.local/
+Signing Key: authentik Self-signed Certificate
+→ Next
+Configure Bindings: nichts eintragen → Next
+Die Zugriffsregeln (nur GG-App-Portainer) richten wir laut Auftrag in Schritt 7 ein.
+→ Submit
+
+<img width="821" height="120" alt="image" src="https://github.com/user-attachments/assets/ac9b18ec-8db2-4018-8891-103224a2d199" />
+
+Nun OAuth in Portainer einschalten (CLIENT01, Portainer als admin)
+Links Settings → Authentication
+Authentication method: OAuth
+✅ Use SSO · ✅ Automatic user provisioning
+Provider: Custom
+OAuth Configuration:
+Feld	Wert
+Client ID	aus Authentik
+Client Secret	aus Authentik
+Authorization URL	https://auth.lab.local/application/o/authorize/
+Access Token URL	https://auth.lab.local/application/o/token/
+Resource URL	https://auth.lab.local/application/o/userinfo/
+Redirect URL	https://portainer.lab.local/
+Logout URL	https://auth.lab.local/application/o/portainer/end-session/
+User Identifier	preferred_username
+Scopes	openid profile email
+
+⚠️ Bei den Scopes nur Leerzeichen verwenden. Die Authentik-Anleitung warnt ausdrücklich: nur Leerzeichen, keine Kommas. integrations.goauthentik.io
+
+→ Save settings
+
+Warum preferred_username: Dann heisst der Benutzer in Portainer genau wie im AD, also max.muster.
+Warum «Automatic user provisioning»: Meldet sich jemand zum ersten Mal per SSO an, legt Portainer das Konto automatisch an.
+
+Nun Prüfen
+Öffne ein InPrivate-Fenster → https://portainer.lab.local
+Klicke auf Login with OAuth
+Du landest bei Authentik → max.muster → AD-Passwort → TOTP-Code
+Du landest wieder in Portainer, angemeldet als max.muster
+> Dass max noch keine Docker-Umgebung sieht («No environment available»), ist richtig: Portainer legt SSO-Benutzer als normale Benutzer ohne Rechte an. Die Rechte in einer Anwendung vergibt die Anwendung selbst. SSO regelt nur, wer sich anmelden darf.
+
+Nun Grafana per OIDC
+Grafana installieren 💻 (SSH auf AUTH01)
+Ordner anlegen:
+bash
+mkdir -p ~/docker/grafana && cd ~/docker/grafana
+Compose-Datei erstellen:
+bash
+nano docker-compose.yml
+
+Inhalt:
+
+yaml
+services:
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      GF_SERVER_ROOT_URL: https://grafana.lab.local/
+      SSL_CERT_FILE: /certs/lab-ca.pem
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ../lab-ca.pem:/certs/lab-ca.pem:ro
+    dns:
+      - 10.10.10.10
+    networks:
+      - proxy
+
+volumes:
+  grafana-data:
+
+networks:
+  proxy:
+    external: true
+
+Starten:
+bash
+docker compose up -d
+
+
+Nun Proxy-Host in NPM (Laptop: http://10.10.10.20:81)
+Hosts → Proxy Hosts → Add Proxy Host
+Details: Domain grafana.lab.local · Scheme http · Forward Hostname grafana · Port 3000 · ✅ Block Common Exploits · ✅ Websockets Support
+SSL: LAB Webserver AUTH01 · ✅ Force SSL · ✅ HTTP/2 Support
+Bei SSL Certificate muss LAB Webserver AUTH01 stehen.
+Steht dort None oder nichts → LAB Webserver AUTH01 auswählen, ✅ Force SSL, ✅ HTTP/2 Support → Save
+
+Port 3000 ist der Standardport von Grafana im Container.
+
+<img width="840" height="532" alt="image" src="https://github.com/user-attachments/assets/dd7cb67c-9051-4097-9b36-64ac8317da06" />
+
+
+Nun Grafana-Administrator einrichten (CLIENT01, Edge)
+https://grafana.lab.local
+Melde dich mit dem Standardkonto an: Benutzername admin, Passwort admin
+Grafana verlangt sofort ein neues Passwort → starkes Passwort setzen → im Passwort-Manager speichern → Submit
+
+<img width="1465" height="538" alt="image" src="https://github.com/user-attachments/assets/101e6a58-bf3d-4b2b-a21c-003d55fe86d1" />
+
+
+Nun Application und Provider in Authentik (CLIENT01: https://auth.lab.local/if/admin/)
+Applications → Applications → New Application
+Application:
+Name: Grafana
+Slug: grafana
+Launch URL: https://grafana.lab.local/
+→ Next
+Provider type: OAuth2/OpenID Connect → Next
+Configure the Provider:
+Authorization flow: default-provider-authorization-implicit-consent
+Client type: Confidential
+Client ID und Client Secret kopieren und zwischenspeichern
+Redirect URIs: Strict · Typ Authorization (falls angezeigt) · https://grafana.lab.local/login/generic_oauth
+Signing Key: authentik Self-signed Certificate
+→ Next
+Configure Bindings: nichts → Next → Submit
+
+<img width="832" height="117" alt="image" src="https://github.com/user-attachments/assets/9929866e-5bd1-41e2-8d78-434db109b807" />
+
+
+Nun Generic OAuth in Grafana einschalten (CLIENT01, Grafana als admin)
+Menü links (☰) → Administration → Authentication
+Klicke auf Generic OAuth
+Ausfüllen:
+Feld	Wert
+Display name	Authentik
+Client ID	aus Authentik
+Client secret	aus Authentik
+Scopes	openid, profile, email (jeden einzeln eingeben und mit Enter bestätigen)
+Auth URL	https://auth.lab.local/application/o/authorize/
+Token URL	https://auth.lab.local/application/o/token/
+API URL	https://auth.lab.local/application/o/userinfo/
+Klappe weiter unten User mapping auf:
+Login attribute path: preferred_username
+Name attribute path: name
+Allow sign up: Schalter → einschalten
+Auto login: Schalter → aus lassen
+Sign out redirect URL: https://auth.lab.local/application/o/grafana/end-session/
+→ Save and enable (bzw. erst Enabled einschalten, dann Save)
+
+
+Prüfen
+In https://grafana.lab.local abmelden
+Nun beim Login Page Sign in with Authentik auswählen
+Wenn du in Grafana eingeloggt bist hat es geklappt
+
+
+Nun Nextcloud installieren (SSH auf AUTH01)
+Ordner anlegen:
+bash
+mkdir -p ~/docker/nextcloud && cd ~/docker/nextcloud
+Compose-Datei erstellen:
+bash
+nano docker-compose.yml
+
+Inhalt:
+
+yaml
+services:
+  nextcloud:
+    image: nextcloud:apache
+    container_name: nextcloud
+    restart: unless-stopped
+    environment:
+      NEXTCLOUD_TRUSTED_DOMAINS: nextcloud.lab.local
+      TRUSTED_PROXIES: 172.16.0.0/12
+      OVERWRITEPROTOCOL: https
+      OVERWRITECLIURL: https://nextcloud.lab.local
+    volumes:
+      - nextcloud-data:/var/www/html
+    networks:
+      - proxy
+
+volumes:
+  nextcloud-data:
+
+networks:
+  proxy:
+    external: true
+
+Starten:
+bash
+docker compose up -d
+
+
+
+Nun Proxy-Host in NPM (Laptop: http://10.10.10.20:81)
+Hosts → Proxy Hosts → Add Proxy Host
+Details: Domain nextcloud.lab.local · Scheme http · Forward Hostname nextcloud · Port 80 · ✅ Block Common Exploits · ✅ Websockets Support
+SSL: LAB Webserver AUTH01 · ✅ Force SSL · ✅ HTTP/2 Support
+→ Save
+
+<img width="845" height="651" alt="image" src="https://github.com/user-attachments/assets/34e4596c-001a-4ea8-9512-a49667a77260" />
+
+Nun DNS-Eintrag prüfen auf DC01
+Tools → DNS → DC01 → Forward-Lookupzonen → lab.local: Der Eintrag nextcloud ist da, Typ Alias (CNAME), Ziel auth01.lab.local.
+Fehlt er: Rechtsklick lab.local → Neuer Alias (CNAME)… → Aliasname nextcloud → Zielhost auth01.lab.local → OK. ✅ erledigt
+
+Nun Nextcloud einrichten (CLIENT01, Edge)
+Schliess alle InPrivate-Fenster und öffne ein neues → https://nextcloud.lab.local
+Administratorkonto anlegen:
+Benutzername: ncadmin
+Passwort: stark, im Passwort-Manager speichern
+Speicher & Datenbank aufklappen (falls nötig) → SQLite → Installieren
+Erscheint die Seite Empfohlene Apps → Überspringen
+
+Warum ncadmin statt admin: So ist auf einen Blick klar, dass das der lokale Notfall-Administrator von Nextcloud ist und nicht ein Konto aus dem AD.
+
+
+Nun SAML-Erweiterung installieren (Nextcloud als ncadmin)
+Oben rechts auf das Profilbild → Apps
+Suche (Lupe) → SSO & SAML authentication
+Bei SSO & SAML authentication → Herunterladen und aktivieren (bzw. Download and enable)
+
+<img width="1466" height="179" alt="image" src="https://github.com/user-attachments/assets/5c880acc-597e-4fe5-98ff-1b14e80f26f0" />
+
+
+
+Nun Application und SAML-Provider in Authentik (CLIENT01: https://auth.lab.local/if/admin/)
+Applications → Applications → New Application
+Application:
+Name: Nextcloud
+Slug: nextcloud
+Launch URL: https://nextcloud.lab.local/
+→ Next
+Provider type: SAML Provider → Next
+Configure the Provider:
+Feld	Wert
+Authorization flow	default-provider-authorization-implicit-consent
+ACS URL	https://nextcloud.lab.local/apps/user_saml/saml/acs
+Audience	https://nextcloud.lab.local/apps/user_saml/saml/metadata
+Service Provider Binding	Post
+SLS URL	https://nextcloud.lab.local/apps/user_saml/saml/sls
+SLS Binding	Redirect
+Logout Method (falls angezeigt)	Front-channel (Iframe)
+
+Unter Advanced protocol settings:
+
+Signing Certificate: authentik Self-signed Certificate
+
+→ Next
+
+Configure Bindings: nichts → Next → Submit
+
+<img width="820" height="214" alt="image" src="https://github.com/user-attachments/assets/5ac44089-5ff2-4caf-bff9-bfb55f964173" />
+
+Applications → Providers → Provider Nextcloud (bzw. Provider for Nextcloud) anklicken
+Bei Download signing certificate → Download
+Öffne die heruntergeladene Datei mit dem Editor und kopiere den ganzen Inhalt, von -----BEGIN CERTIFICATE----- bis -----END CERTIFICATE-----.
+
+
+Nun SAML in Nextcloud einrichten (Nextcloud als ncadmin)
+
+22. (Authentik Admin) Applications → Providers → Provider Nextcloud anklicken
+23. Auf der Übersicht oder in der Registerkarte Metadata steht die Entity ID bzw. der Issuer, zum Beispiel:
+
+text
+https://auth.lab.local/application/saml/nextcloud/metadata/
+Kopier diesen Wert.
+
+Nextcloud öffnen
+
+Profilbild → Verwaltungseinstellungen → links ganz unten SSO & SAML-Autorisierung
+Globale Einstellungen: alle drei Schalter aus lassen
+Unter Registrierte Anbieter ist Anbieter 1 ausgewählt. Darunter steht Konfiguriere: Anbieter 1.
+
+Abschnitt «Allgemein»
+
+Feld	Wert
+Attribut dem die UID zugeordnet werden soll	http://schemas.goauthentik.io/2021/02/saml/uid 
+Optional den Namen des Identitätsanbieters anzeigen	Authentik 
+
+
+Abschnitt «Daten des Autorisierungsdienstes» (der «Autorisierungsdienst» ist Authentik)
+
+Feld	Wert
+Identifikationsmerkmal des Autorisierungsdienstes (muss eine URI sein)	der Issuer aus Authentik bei Anwendung > Provider und dann Privider for Nextcloud der EntityID Aussteller, z. B. https://auth.lab.local/application/saml/nextcloud/metadata/
+URL-Ziel des Autorisierungsdienstes, an den der Dienstanbieter die Anmeldungsanfrage senden soll	https://auth.lab.local/application/saml/nextcloud/
+URL-Adresse des Autorisierungsdienstes, an den der Diensteanbieter die SLO-Anfrage senden soll	https://auth.lab.local/application/saml/nextcloud/
+URL-Adresse der SLO-Antwort des Autorisierungsdienstes	leer lassen
+Öffentliches X.509-Zertifikat des Identitätsanbieters	das Signaturzertifikat aus dem vorherigen Schritt einfügen, von -----BEGIN CERTIFICATE----- bis -----END CERTIFICATE-----
+idp_hint, extra_parameter	leer lassen
+
+
+Abschnitt «Attribute zuordnen»
+
+Feld	Wert
+Attribut dem der Anzeigename zugeordnet werden soll	http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name
+Attribut, dem die E-Mail-Adresse zugeordnet werden soll	http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress
+
+Ganz unten → Änderungen speichern
+
+⚠️ Ab jetzt kommst du als ncadmin nur noch so hinein:
+
+text
+https://nextcloud.lab.local/login?direct=1
+
+
+Prüfen 
+InPrivate-Fenster → https://nextcloud.lab.local
+Nextcloud leitet direkt zu Authentik weiter.
+Authentik: max.muster → AD-Passwort → TOTP-Code
+Du landest im Dashboard von Nextcloud, oben rechts mit dem Namen Max Muster.
+
+
+Nun NAT-Adapter entfernen: Lab wieder vollständig isolieren
+
+AUTH01 herunterfahren 
+VMware: AUTH01 → VM → Settings…
+Markier Network Adapter 2 (der mit NAT) → Remove → OK
+Prüf, ob nur noch ein Netzwerkadapter da ist: Network Adapter, Custom (VMnet2).
+AUTH01 starten
+
+
 
 
 
