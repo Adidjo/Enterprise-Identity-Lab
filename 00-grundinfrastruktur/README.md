@@ -5,7 +5,7 @@ Eine funktionierende Windows-Domäne **lab.local** als Basis für alle weiteren 
 
 ## Architektur
 
-<img width="3840" height="2160" alt="Grundinfrastruktur-Netzwerkdiagramm" src="https://github.com/user-attachments/assets/da71c382-6b47-4895-9a95-12949bbdcb4c" />
+<img width="2556" height="1206" alt="image" src="https://github.com/user-attachments/assets/08b441ac-4914-40bc-a671-b00637b37b14" />
 
 
 ## Organistationseinheit
