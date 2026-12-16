@@ -147,8 +147,15 @@ Passwort: DeinPasswort
 
 <img width="1029" height="781" alt="image" src="https://github.com/user-attachments/assets/fe262097-5377-47ea-bd5e-ec31c72877c8" />
 
+Nun Vorbereitung für die Agents
 
 
+Downloads (Laptop)
+Leg auf dem Desktop den Ordner Lab-Install an. Darin legst du den Unterordner Sysmon an.
+Öffne in Edge https://packages.wazuh.com/production/5.x/windows/wazuh-agent-5.0.0.msi und speichere die Datei in Lab-Install. Die Wazuh-Doku nennt genau diesen Link für wazuh-agent-5.0.0.msi. Der Agent muss die gleiche Version 5.0.0 haben wie dein Manager. documentation.wazuh.com
+Öffne in Edge https://learn.microsoft.com/de-de/sysinternals/downloads/sysmon → Sysmon herunterladen → Sysmon.zip
+Rechtsklick auf Sysmon.zip → Alle extrahieren… → Ziel Desktop\Lab-Install\Sysmon → Extrahieren
+Öffne in Edge https://github.com/SwiftOnSecurity/sysmon-config → klick auf die Datei sysmonconfig-export.xml → oben rechts Download raw file → speichern in Lab-Install\Sysmon
 
 
 
