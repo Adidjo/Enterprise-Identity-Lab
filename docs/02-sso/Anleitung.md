@@ -518,61 +518,275 @@
 
 
 # Schritt 3
-> Wir installieren Authentik, die zentrale Anmeldestelle (Identity Provider) des Labs. Danach machen wir es über den Reverse Proxy unter https://auth.lab.local erreichbar und richten den Administrator ein.
 
-> VMs: DC01, SUBCA01, AUTH01 und CLIENT01.
+> Wir installieren Authentik, die zentrale Anmeldestelle (Identity Provider) des Labs. Danach machen wir es über den Reverse Proxy unter `https://auth.lab.local` erreichbar und richten den Administrator ein.
 
-Nun Authentik herunterladen, Geheimnisse erzeugen und starten SSH vom Laptop: ssh labadmin@10.10.10.20)
+> **VMs:** DC01, SUBCA01, AUTH01 und CLIENT01.
 
-Ordner anlegen:
-bash
-mkdir -p ~/docker/authentik && cd ~/docker/authentik
-Offizielle Compose-Datei herunterladen:
-bash
-wget https://docs.goauthentik.io/compose.yml
-Datenbankpasswort und geheimen Schlüssel erzeugen und in .env schreiben:
-bash
-echo "PG_PASS=$(openssl rand -base64 36 | tr -d '\n')" >> .env
-echo "AUTHENTIK_SECRET_KEY=$(openssl rand -base64 60 | tr -d '\n')" >> .env
+##### Nun Authentik herunterladen, Geheimnisse erzeugen und starten
 
-openssl rand erzeugt zufällige Zeichen. >> .env hängt die Zeile an die Datei .env an. Docker Compose liest diese Datei beim Start automatisch und setzt die Werte in die Compose-Datei ein.
+> SSH vom Laptop: `ssh labadmin@10.10.10.20`)
 
-Die .env vor anderen Benutzern schützen:
-bash
-chmod 600 .env
-Override-Datei erstellen:
-bash
-nano compose.override.yml
+1. Ordner anlegen:
 
-Inhalt:
+   ```bash
+   mkdir -p ~/docker/authentik && cd ~/docker/authentik
+   ```
+2. Offizielle Compose-Datei herunterladen:
 
-yaml
-services:
-  server:
-    container_name: authentik-server
-    networks:
-      - default
-      - proxy
+   ```bash
+   wget https://docs.goauthentik.io/compose.yml
+   ```
+3. Datenbankpasswort und geheimen Schlüssel erzeugen und in `.env` schreiben:
 
-networks:
-  proxy:
-    external: true
+   ```bash
+   echo "PG_PASS=$(openssl rand -base64 36 | tr -d '\n')" >> .env
+   echo "AUTHENTIK_SECRET_KEY=$(openssl rand -base64 60 | tr -d '\n')" >> .env
+   ```
 
-Speichern: Strg+O → Enter, Beenden: Strg+X
+   > `openssl rand` erzeugt zufällige Zeichen. `>> .env` hängt die Zeile an die Datei `.env` an. Docker Compose liest diese Datei beim Start automatisch und setzt die Werte in die Compose-Datei ein.
+4. Die `.env` vor anderen Benutzern schützen:
 
-Images herunterladen und starten:
-bash
-docker compose pull
-docker compose up -d
+   ```bash
+   chmod 600 .env
+   ```
+5. Override-Datei erstellen:
 
-> Der Download dauert ein paar Minuten. Beim ersten Start richtet Authentik seine Datenbank ein, das dauert noch einmal 1 bis 2 Minuten.
+   ```bash
+   nano compose.override.yml
+   ```
+6. Inhalt:
 
-Status prüfen. Warte, bis bei allen drei Containern healthy steht:
-bash
-docker compose ps
+   ```yaml
+   services:
+     server:
+       container_name: authentik-server
+       networks:
+         - default
+         - proxy
 
-Steht dort noch «starting», warte eine Minute und frag noch einmal.
+   networks:
+     proxy:
+       external: true
+   ```
+7. **Speichern:** <kbd>Strg</kbd>+<kbd>O</kbd> → <kbd>Enter</kbd>, **Beenden:** <kbd>Strg</kbd>+<kbd>X</kbd>
+8. Images herunterladen und starten:
 
-Proxy-Host auth.lab.local in NPM auf Laptop Browser: http://10.10.10.20:81
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
+
+   > Der Download dauert ein paar Minuten. Beim ersten Start richtet Authentik seine Datenbank ein, das dauert noch einmal 1 bis 2 Minuten.
+9. Status prüfen. Warte, bis bei allen drei Containern `healthy` steht:
+
+   ```bash
+   docker compose ps
+   ```
+
+   Steht dort noch «starting», warte eine Minute und frag noch einmal.
+
+##### Nun Proxy-Host auth.lab.local in NPM
+
+> auf Laptop Browser: `http://10.10.10.20:81`
+
+10. **Hosts → Proxy Hosts** → **Add Proxy Host**
+11. Registerkarte **Details:**
+    - **Domain Names:** `auth.lab.local`
+    - **Scheme:** `http`
+    - **Forward Hostname / IP:** `authentik-server`
+    - **Forward Port:** `9000`
+    - ✅ **Block Common Exploits**
+    - ✅ **Websockets Support**
+
+    > **Warum Websockets:** Die Oberfläche von Authentik hält eine dauerhafte Verbindung zum Server offen, zum Beispiel für Live-Aktualisierungen. Ohne diese Einstellung bricht sie ab.
+    >
+    > **Warum authentik-server:9000:** So heisst der Container im Netz `proxy`, und auf Port 9000 nimmt Authentik intern HTTP-Verbindungen an.
+12. Registerkarte **SSL:**
+    - **SSL Certificate:** **LAB Webserver AUTH01**
+    - ✅ **Force SSL**
+    - ✅ **HTTP/2 Support**
+
+    → **Save**
+13. In der Liste steht **auth.lab.local** mit dem Status **Online**.
+
+<img width="838" height="327" alt="image" src="https://github.com/user-attachments/assets/24c5b61e-ef5c-4643-83cf-52c02311df77" />
+
+##### Nun auf CLIENT01
+
+14. Melde dich an **CLIENT01** an und öffne **Edge**.
+15. Gib die Adresse genau so ein, mit dem Schrägstrich am Ende:
+
+    ```text
+    https://auth.lab.local/if/flow/initial-setup/
+    ```
+
+    > **Wichtig:** Laut Dokumentation gibt es den Fehler «Not Found», wenn der Schrägstrich am Ende fehlt.
+16. Ausfüllen:
+    - **Email:** `akadmin@lab.local`
+    - **Password** und **Password (repeat):** ein starkes Passwort, im Passwort-Manager speichern
+
+    → **Continue**
+17. Authentik meldet dich als `akadmin` an. Klicke oben rechts auf **Admin interface**.
+
+<img width="1462" height="1172" alt="image" src="https://github.com/user-attachments/assets/71e870e6-eed2-47b6-9a2a-a62f9582592c" />
+
+
+# Schritt 4
+
+> Wir verbinden Authentik verschlüsselt (LDAPS) mit dem Active Directory auf DC01. Danach übernimmt Authentik die Benutzer und Gruppen aus dem AD, und die Mitarbeitenden melden sich in Authentik mit ihrem normalen AD-Passwort an.
+
+> **VMs:** DC01, SUBCA01, AUTH01, CLIENT01.
+
+##### Nun auf auf DC01 Dienstkonto svc-authentik im AD anlegen
+
+1. **Server-Manager → Tools → Active Directory-Benutzer und -Computer**
+2. Rechtsklick **LAB → Dienstkonten** → **Neu → Benutzer**
+   - **Vorname:** `svc-authentik`
+   - **Benutzeranmeldename:** `svc-authentik` `@lab.local`
+
+   → **Weiter**
+3. **Kennwort:** ein langes, zufälliges Passwort, mindestens 25 Zeichen, aus dem Passwort-Manager generiert
+   - ☐ **Benutzer muss Kennwort bei der nächsten Anmeldung ändern:** leer
+   - ✅ **Benutzer kann Kennwort nicht ändern**
+   - ✅ **Kennwort läuft nie ab**
+
+   → **Weiter** → **Fertig stellen**
+4. Doppelklick auf **svc-authentik** → Registerkarte **Allgemein** → **Beschreibung:** `Lesezugriff AD für Authentik (AUTH01)` → **OK**
+
+   > **Warum «Kennwort läuft nie ab»:** Liefe das Passwort ab, könnte Authentik plötzlich niemanden mehr anmelden. Dafür muss das Passwort lang und zufällig sein. In Projekt 3 siehst du, warum kurze Passwörter bei Dienstkonten gefährlich sind (Kerberoasting).
+
+##### Nun Zertifikatskette der LAB-PKI in Authentik hinterlegen
+
+5. Öffne auf dem Laptop die Datei `C:\Lab\certs\chain.pem` im Editor und kopiere den ganzen Inhalt (beide Blöcke).
+6. Öffne auf **CLIENT01** `https://auth.lab.local/if/admin/` und melde dich als `akadmin` an.
+7. Links: **System → Certificates** → **Import** (oder **Create → Import**)
+   - **Name:** `LAB CA-Kette`
+   - **Certificate:** den kopierten Inhalt von `chain.pem` einfügen
+   - **Private Key:** leer lassen
+
+   → **Import**
+
+   > **Warum ohne privaten Schlüssel:** Für die Prüfung reicht das öffentliche Zertifikat. Die privaten Schlüssel der CAs bleiben auf ROOTCA und SUBCA01.
+
+<img width="1132" height="288" alt="image" src="https://github.com/user-attachments/assets/4e2f9249-f870-4670-813f-3b03d528081c" />
+
+##### Nun LDAP-Quelle anlegen und synchronisieren
+
+8. Links: **Directory → Federation and Social login** → **Create** → **LDAP Source** → **Next**
+9. **Allgemein:**
+   - **Name:** `LAB AD`
+   - **Slug:** `lab-ad`
+   - ✅ **Enabled**
+   - ✅ **Sync users**
+   - ✅ **Sync groups**
+   - ☐ **User password writeback:** leer
+   - ☐ **Password login update internal password:** leer
+
+   > **Warum kein «password writeback»:** Damit könnte Authentik Passwörter ins AD zurückschreiben. Das brauchen wir nicht, und das Dienstkonto bekäme dafür zusätzliche Rechte.
+10. **Connection settings:**
+    - **Server URI:** `ldaps://dc01.lab.local`
+    - ✅ **Use Server URI for SNI verification**
+    - ☐ **Enable StartTLS:** leer
+    - **TLS Verification Certificate:** **LAB CA-Kette**
+    - **TLS Client authentication certificate:** leer
+    - **Bind CN:** `svc-authentik@lab.local`
+    - **Bind Password:** das Passwort aus Teil 4a
+    - **Base DN:** `DC=lab,DC=local`
+11. **LDAP Attribute mapping:**
+    - **User Property Mappings:**
+
+<img width="289" height="443" alt="image" src="https://github.com/user-attachments/assets/29593641-6fa6-431b-8b8f-44e66b54cdae" />
+
+    - **Group Property Mappings:**
+    
+<img width="296" height="433" alt="image" src="https://github.com/user-attachments/assets/3b05397a-4d56-4c0a-b747-bdac3e2df7c1" />
+
+
+12. **Additional settings:**
+    - **Addition User DN:** `OU=Benutzer,OU=LAB`
+    - **Addition Group DN:** `OU=Gruppen,OU=LAB`
+    - **User object filter:** `(&(objectClass=user)(!(objectClass=computer)))`
+    - **Group object filter:** `(objectClass=group)`
+    - **Group membership field:** `member`
+    - **Object uniqueness field:** `objectSid`
+13. Jetzt auf **Create**.
+    > Der erste Abgleich startet im Hintergrund.
+14. Klicke auf **LAB AD** in der Liste. Unter **Sync status** siehst du den Fortschritt. Ist nach einer Minute noch nichts da: **Run sync again**.
+
+<img width="1136" height="431" alt="image" src="https://github.com/user-attachments/assets/f850f869-65bf-4113-ac88-f7985ac999ed" />
+
+##### Nun testen und prüfen
+
+> **Auf CLIENT01**
+
+15. Öffne in Edge ein InPrivate-Fenster (<kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>).
+16. `https://auth.lab.local`
+17. **Benutzername:** `max.muster` → **Passwort:** sein AD-Passwort → **Log in**
+
+<img width="1445" height="218" alt="image" src="https://github.com/user-attachments/assets/13faad77-848f-439e-8f0d-f83cb79574bd" />
+
+
+# Schritt 5
+
+> **MFA mit TOTP erzwingen bei der Anmeldung**
+
+> **VMs:** DC01, SUBCA01, AUTH01 und CLIENT01. Handy mit Authenticator-App bereitlegen
+
+##### Nun Uhrzeit von AUTH01 dauerhaft richtig halten
+
+1. **VMware:** **AUTH01** auswählen → **VM → Settings…**
+2. Registerkarte **Options** → **VMware Tools**
+   - ✅ **Synchronize guest time with host**
+3. **OK**
+
+##### Nun MFA-Stage auf «TOTP erzwingen» umstellen
+
+> **CLIENT01:** `https://auth.lab.local/if/admin/`, angemeldet als `akadmin@lab.local`
+
+4. Links: **Flows and Stages → Stages**
+5. Bei **default-authentication-mfa-validation** auf das Stift-Symbol (**Edit**) klicken
+6. **Device classes** (Geräteklassen): nur ✅ **TOTP Authenticators**. Alle anderen Haken entfernen (Static, WebAuthn, Duo, SMS, Email).
+7. **Not configured action** → Benutzer auffordern einen Authenticator einzurichten
+8. **Configuration stages** (Konfigurations-Stages): **default-authenticator-totp-setup** auswählen
+
+<img width="418" height="426" alt="image" src="https://github.com/user-attachments/assets/af91a574-438a-42e9-9337-b3f831ade8a9" />
+
+9. → **Save Changes**
+10. Links: **Flows and Stages → Flows** → **default-authentication-flow** anklicken → Registerkarte **Stage Bindings**
+11. Die Reihenfolge muss so aussehen:
+
+<img width="537" height="864" alt="image" src="https://github.com/user-attachments/assets/eafcb8f8-fbe8-4bd5-b467-72a1d24750cd" />
+
+##### Nun Testen
+12. InPrivat-Fenster → `https://auth.lab.local`
+13. Benutzername `max.muster` → AD-Passwort
+14. Neu erscheint eine Seite mit einem QR-Code.
+15. **Handy:** Authenticator-App öffnen → **Konto hinzufügen** → QR-Code scannen.
+16. Die App zeigt jetzt einen Eintrag wie **authentik (max.muster)** mit einem 6-stelligen Code.
+17. Gib den aktuellen Code im Browser ein → **Continue**
+18. Max ist angemeldet.
+19. Schliess das InPrivate-Fenster und öffne ein neues.
+20. `https://auth.lab.local` → `max.muster` → Passwort
+21. Jetzt erscheint kein QR-Code mehr, sondern nur das Feld für den Code → Code aus der App eingeben → angemeldet.
+22. Wenn es klappt ist nach dem MFA Max angemeldet
+
+##### Nun einfach als INFO:
+
+> **Notfallzugang:** Verlierst du dein Handy, kommst du nicht mehr als `akadmin` hinein. Authentik bietet dafür einen offiziellen Wiederherstellungsweg. Auf **AUTH01** im Ordner `~/docker/authentik` erzeugt dieser Befehl einen einmaligen Wiederherstellungslink:
+>
+> ```bash
+> docker compose run --rm server create_recovery_key 10 akadmin
+> ```
+>
+> Den Befehl brauchst du jetzt nicht auszuführen. Notier ihn dir nur für den Notfall.
+
+
+# Schritt 6
+
+> VMs: DC01, SUBCA01, AUTH01, CLIENT01.
+
+
+
 
 
