@@ -7,20 +7,15 @@ Im Lab: Deine Benutzer max.muster, erika.musterfrau und hans.muster existieren. 
 VMs: DC01 + WAZUH01 + KALI
 
 
-| | |
-|---|---|
-| **MITRE ATT&CK** | T1110.003 |
-| **Datum** | TT.MM.JJJJ |
-| **Ziel** | DC01 / SUBCA01 / … |
-| **Snapshot vor Angriff** | `P3-R1-vor-Angriff` |
-
 ## 1. Schwachstelle
 
 Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
 
+
 ## 2. Angriff (Red)
 
-- Werkzeug und Version:
+Der Angriff wurde mit Artex gemacht.
+
 - Ablauf in eigenen Worten:
 - Ergebnis:
 
