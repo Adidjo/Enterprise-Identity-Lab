@@ -18,5 +18,7 @@ Perform a Kerberoasting attack against the Active Directory domain lab.local on 
 
 ### Findings
 
+#### [HOCH] Kerberoasting-anfälliges Dienstkonto svc-sql mit schwachem bzw. wiederverwendetem Passwort 'Passwort123!'
 
+Vom Domain Controller 10.10.10.10:88 wurde als Domänenbenutzer max.muster ein Service-Ticket (TGS, RC4-HMAC, etype 23) für den SPN MSSQLSvc/sql01.lab.local:1433 angefordert. Durch Offline-Cracken des Tickets konnte das Klartextpasswort des Dienstkontos svc-sql ermittelt werden: 'Passwort123!' (identisch mit dem Passwort von max.muster). Ein Angreifer mit beliebigen Domänen-Anmeldedaten kann dieses Ticket anfordern und offline cracken. Mit dem Passwort erhält er Zugriff auf das Dienstkonto svc-sql (SPN MSSQLSvc/sql01.lab.local:1433).
 
