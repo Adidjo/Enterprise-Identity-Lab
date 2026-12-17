@@ -7,20 +7,26 @@ Im Lab: Deine Benutzer max.muster, erika.musterfrau und hans.muster existieren. 
 VMs: DC01 + WAZUH01 + KALI
 
 
-## 1. Schwachstelle
+## 1. Angriff (Red)
 
-Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
+Der Angriff wurde mit ARTEX gemacht.
 
-
-## 2. Angriff (Red)
-
-Der Angriff wurde mit Artex gemacht.
-
-- Ablauf in eigenen Worten:
-- Ergebnis:
+1. Der Goal:
+```txt
+Perform a password-spraying attack against the domain controller DC01 at 10.10.10.10 in the Active Directory domain lab.local. Test a small list of common passwords against the accounts max.muster, erika.musterfrau and hans.muster. Success means finding at least one valid username and password pair, proven by the output of the authentication tool. Stay strictly on the target 10.10.10.10 and do not touch any other host.
+````
 
 
-## 3. Erkennung (Blue)
+
+
+
+
+
+
+
+
+
+## 2. Erkennung (Blue)
 
 | Quelle | Event-ID / Regel | Was ist zu sehen? |
 |--------|------------------|-------------------|
@@ -31,15 +37,15 @@ Der Angriff wurde mit Artex gemacht.
 - Wurde der Angriff mit Standardregeln erkannt? ja / nein
 - Eigene Regel nötig? → `configs/03-purple-team/local_rules.xml`
 
-📸 `r1-wazuh-alarm.png`
 
-## 4. Härtung
+
+## 3. Härtung
 
 | Massnahme | Umsetzung (GPO, PowerShell, Konsole) |
 |-----------|--------------------------------------|
 | | |
 
-📸 `r1-haertung.png`
+
 
 ## 5. Wiederholung nach der Härtung
 
