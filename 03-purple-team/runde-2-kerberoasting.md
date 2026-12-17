@@ -19,11 +19,13 @@ Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
 
 ## 2. Angriff (Red)
 
-- Werkzeug und Version:
+## 2. Angriff (Red)
+
+Der Angriff wurde mit Artex gemacht.
+
 - Ablauf in eigenen Worten:
 - Ergebnis:
 
-📸 `screenshots/03-purple-team/r2-angriff.png`
 
 
 ## 3. Erkennung (Blue)
