@@ -24,7 +24,6 @@ Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
 - Ablauf in eigenen Worten:
 - Ergebnis:
 
-> Hinweis: Keine Hashes, Tickets oder Passwörter im Klartext ins Repo stellen. Screenshots vorher schwärzen.
 
 ## 3. Erkennung (Blue)
 
