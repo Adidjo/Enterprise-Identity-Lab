@@ -483,18 +483,101 @@
 
 
 # Schritt 3
-> Laufende VMs: DC01 · WAZUH01 · CLIENT01
 
-> Wir erstellen die GPO LAB-Audit-DC und verknüpfen sie mit der OU Domain Controllers. Darin schalten wir die erweiterte Überwachung für Anmeldungen, Kerberos und Kontoänderungen ein, jeweils für Erfolg und Fehler. Danach lösen wir eine fehlgeschlagene Anmeldung aus und prüfen, ob DC01 sie protokolliert und Wazuh sie bekommt.
+> **Laufende VMs:** DC01 · WAZUH01 · CLIENT01
 
+> Wir erstellen die GPO **LAB-Audit-DC** und verknüpfen sie mit der OU **Domain Controllers**. Darin schalten wir die erweiterte Überwachung für Anmeldungen, Kerberos und Kontoänderungen ein, jeweils für Erfolg und Fehler. Danach lösen wir eine fehlgeschlagene Anmeldung aus und prüfen, ob DC01 sie protokolliert und Wazuh sie bekommt.
 
+##### Nun GPO erstellen und verknüpfen
 
+1. (**VMware Workstation**) Starte **DC01** und warte, bis der Anmeldebildschirm erscheint. Starte danach **WAZUH01** und zuletzt **CLIENT01**.
+2. (**DC01**) Melde dich mit deinem Domänen-Admin-Konto an.
+3. (**DC01**) Klicke im Server-Manager auf **Tools → Gruppenrichtlinienverwaltung**.
+4. (**DC01**) Klappe links **Gesamtstruktur: lab.local → Domänen → lab.local** auf.
+5. (**DC01**) Klicke mit der rechten Maustaste auf den Ordner **Domain Controllers** → **Gruppenrichtlinienobjekt in dieser Domäne erstellen und hier verknüpfen…**
+6. (**DC01**) Gib bei **Name:** `LAB-Audit-DC` ein → **OK**.
+7. (**DC01**) Klicke links mit der linken Maustaste auf den Ordner **Domain Controllers** (nicht auf **LAB-Audit-DC** darunter).
+8. (**DC01**) Klicke rechts auf die Registerkarte **Verknüpfte Gruppenrichtlinienobjekte**. Dort stehen zwei Zeilen:
+   - **Default Domain Controllers Policy** → Verknüpfungsreihenfolge 1
+   - **LAB-Audit-DC** → Verknüpfungsreihenfolge 2
+9. (**DC01**) Klicke in dieser Liste auf die Zeile **LAB-Audit-DC**.
+10. (**DC01**) Links neben der Liste sind vier Pfeil-Schaltflächen untereinander. Klicke auf die oberste (Doppelpfeil nach oben). **LAB-Audit-DC** hat jetzt Verknüpfungsreihenfolge 1.
 
+    <img width="781" height="273" alt="image" src="https://github.com/user-attachments/assets/45498fc9-ca65-4e4a-942d-0f844c537729" />
 
+##### Nun Erweiterte Überwachung einstellen
 
+11. (**DC01**) Klicke links mit der rechten Maustaste auf **LAB-Audit-DC** (unter **Domain Controllers**) → **Bearbeiten…** Der Gruppenrichtlinienverwaltungs-Editor öffnet sich.
+12. (**DC01**) Klappe auf: **Computerkonfiguration → Richtlinien → Windows-Einstellungen → Sicherheitseinstellungen → Erweiterte Überwachungsrichtlinienkonfiguration → Überwachungsrichtlinien**.
+13. (**DC01**) Klicke auf **Kontoanmeldung**. Mache bei jeder der drei folgenden Einstellungen dasselbe: Doppelklick → Häkchen bei **Folgende Überwachungsereignisse konfigurieren:** → Häkchen bei **Erfolg** und bei **Fehler** → **OK**.
+    - **Anmeldeinformationen überprüfen überwachen**
+    - **Kerberos-Authentifizierungsdienst überwachen**
+    - **Kerberos-Dienstticketvorgänge überwachen**
 
+    <img width="512" height="122" alt="image" src="https://github.com/user-attachments/assets/8d322f40-e6f8-4f76-a13b-993deb684e28" />
+14. (**DC01**) Klicke auf **Kontoverwaltung**. Mache bei diesen drei Einstellungen dasselbe bei Kontoanmeldung:
+    - **Computerkontoverwaltung überwachen**
+    - **Sicherheitsgruppenverwaltung überwachen**
+    - **Benutzerkontenverwaltung überwachen**
 
+    <img width="470" height="195" alt="image" src="https://github.com/user-attachments/assets/afd94df2-33b3-4996-afda-9b350c7d02da" />
+15. Klicke auf **An-/Abmelden** → Doppelklick auf **Anmelden überwachen** → Häkchen bei **Konfigurieren**, **Erfolg** und **Fehler** → **OK**.
 
+    <img width="456" height="283" alt="image" src="https://github.com/user-attachments/assets/c2afc323-78a1-446e-b139-631fe8809456" />
+16. Klicke auf **Berechtigungen** → Doppelklick auf **Sensible Verwendung von Rechten überwachen** → Häkchen bei **Konfigurieren**, **Erfolg** und **Fehler** → **OK**.
+
+    <img width="473" height="107" alt="image" src="https://github.com/user-attachments/assets/c639afc4-acd0-4a2c-b4b6-481fea5bc1af" />
+
+##### Nun Unterkategorien erzwingen
+
+17. Klappe im gleichen Editor auf: **Computerkonfiguration → Richtlinien → Windows-Einstellungen → Sicherheitseinstellungen → Lokale Richtlinien → Sicherheitsoptionen**.
+18. Doppelklick auf die Einstellung, die mit **Überwachung: Erzwingen von Überwachungsrichtlinien-Unterkategorieeinstellungen (Windows Vista oder höher)…** beginnt.
+19. (**DC01**) Häkchen bei **Diese Richtlinieneinstellung definieren** → **Aktiviert** → **OK**.
+
+    <img width="488" height="61" alt="image" src="https://github.com/user-attachments/assets/c115fc80-c099-4a1d-866b-afe408562889" />
+20. Schliesse den Gruppenrichtlinienverwaltungs-Editor.
+21. Klicke auf **Start**, tippe `cmd`, klicke mit der rechten Maustaste auf **Eingabeaufforderung** → **Als Administrator ausführen**.
+
+    ```cmd
+    gpupdate /force
+    ```
+
+##### Nun Überwachung auf SUBCA01
+
+> **VMs für diesen Teil:** DC01 + WAZUH01 laufen weiter. CLIENT01 herunterfahren, danach SUBCA01 starten.
+
+22. **Server-Manager → Tools → Gruppenrichtlinienverwaltung**.
+23. Klappe **Gesamtstruktur: lab.local → Domänen → lab.local → LAB** auf.
+24. Rechtsklick auf den Ordner **Server** → **Gruppenrichtlinienobjekt in dieser Domäne erstellen und hier verknüpfen…**
+25. **Name:** `LAB-Audit-SUBCA01` → **OK**.
+
+    <img width="728" height="370" alt="image" src="https://github.com/user-attachments/assets/fc44a561-8ce5-46b8-b493-46fc1f65d03b" />
+
+##### Nun Überwachung in der GPO einstellen
+
+26. (**DC01**) Rechtsklick auf **LAB-Audit-SUBCA01** (unter **Server**) → **Bearbeiten…**
+27. (**DC01**) Klappe auf: **Computerkonfiguration → Richtlinien → Windows-Einstellungen → Sicherheitseinstellungen → Erweiterte Überwachungsrichtlinienkonfiguration → Überwachungsrichtlinien**.
+28. (**DC01**) Klicke auf **Objektzugriff** → Doppelklick auf **Zertifizierungsdienste überwachen** → Häkchen bei **Folgende Überwachungsereignisse konfigurieren:** → **Erfolg** und **Fehler** → **OK**.
+
+    <img width="488" height="326" alt="image" src="https://github.com/user-attachments/assets/2f89f8e7-a869-4d73-89e5-bd2e17ae5db8" />
+29. Klicke auf **An-/Abmelden** → Doppelklick auf **Anmelden überwachen** → Häkchen bei **Konfigurieren**, **Erfolg** und **Fehler** → **OK**.
+
+    <img width="455" height="76" alt="image" src="https://github.com/user-attachments/assets/053508ba-e5bd-41c6-acb2-c847cdfcad3f" />
+30. Klappe auf: **Computerkonfiguration → Richtlinien → Windows-Einstellungen → Sicherheitseinstellungen → Lokale Richtlinien → Sicherheitsoptionen**.
+31. (**DC01**) Doppelklick auf **Überwachung: Erzwingen von Überwachungsrichtlinien-Unterkategorieeinstellungen (Windows Vista oder höher)…** → Häkchen bei **Diese Richtlinieneinstellung definieren** → **Aktiviert** → **OK**.
+
+    <img width="475" height="58" alt="image" src="https://github.com/user-attachments/assets/a561fdfc-d24f-4ed9-8d2e-8e6e00c07b47" />
+32. Schliesse den Gruppenrichtlinienverwaltungs-Editor.
+
+##### Nun Richtlinie auf SUBCA01 anwenden
+
+33. Melde dich mit deinem Domänen-Admin-Konto an.
+34. **Start** → `cmd` tippen → Rechtsklick auf **Eingabeaufforderung** → **Als Administrator ausführen**.
+
+    ```cmd
+    gpupdate /force
+    ```
+35. Warte auf `Die Aktualisierung der Computerrichtlinie wurde erfolgreich abgeschlossen.` Lass das Fenster offen.
 
 
 
