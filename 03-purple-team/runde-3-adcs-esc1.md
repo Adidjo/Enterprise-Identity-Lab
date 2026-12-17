@@ -15,5 +15,5 @@ Der Angriff wurde mit ARTEX gemacht.
 Perform an AD CS ESC1 attack against the issuing CA SUBCA01 at 10.10.10.12 in the domain lab.local. Authenticating as the domain user svc-sql recovered in the previous round, use the vulnerable certificate template LAB-ESC1 to request a client-authentication certificate with the subject alternative name set to Administrator. Then use that certificate to authenticate to the domain as Administrator, for example via PKINIT to obtain a ticket-granting ticket. Success means proving control of the Administrator account through the issued certificate. Stay strictly on 10.10.10.12 and 10.10.10.10.
 ````
 
-
+### Findings
 
