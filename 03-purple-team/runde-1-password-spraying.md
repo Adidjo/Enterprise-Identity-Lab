@@ -18,7 +18,7 @@ VMs: DC01 + WAZUH01 + KALI
 
 Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
 
-## 2. Angriff 
+## 2. Angriff (Red)
 
 - Werkzeug und Version:
 - Ablauf in eigenen Worten:
