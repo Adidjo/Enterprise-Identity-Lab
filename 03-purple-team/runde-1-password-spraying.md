@@ -1,5 +1,9 @@
 # Runde 1 – Password-Spraying
 
+Statt viele Passwörter gegen ein Konto zu testen (das löst Sperren aus), testest du ein häufiges Passwort gegen viele Konten. So bleibst du unter der Sperrschwelle und fällst weniger auf.
+
+Im Lab: Deine Benutzer max.muster, erika.musterfrau und hans.muster existieren. Der Angreifer kennt die Namen noch nicht, also rät er zuerst Benutzernamen und probiert dann ein Passwort wie «Winter2024» gegen alle.
+
 
 | | |
 |---|---|
@@ -12,7 +16,7 @@
 
 Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
 
-## 2. Angriff (Red)
+## 2. Angriff 
 
 - Werkzeug und Version:
 - Ablauf in eigenen Worten:
