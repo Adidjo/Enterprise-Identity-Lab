@@ -6,27 +6,16 @@ Im Lab: Das ist deine Vorlage LAB-ESC1. Sie hat alle vier Zutaten: Antragsteller
 
 VMs: DC01 + WAZUH01 + SUBCA01 + KALI
 
-| | |
-|---|---|
-| **MITRE ATT&CK** | T1649 |
-| **Datum** | TT.MM.JJJJ |
-| **Ziel** | DC01 / SUBCA01 / … |
-| **Snapshot vor Angriff** | `P3-R3-vor-Angriff` |
+## 1. Angriff (Red)
 
-## 1. Schwachstelle
+Der Angriff wurde mit ARTEX gemacht.
 
-Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
+1. Der Goal:
+```txt
+Perform an AD CS ESC1 attack against the issuing CA SUBCA01 at 10.10.10.12 in the domain lab.local. Use the vulnerable certificate template LAB-ESC1 to request a client-authentication certificate with the subject alternative name set to Administrator. Success means obtaining a usable certificate for the Administrator account. Stay strictly on 10.10.10.12 and 10.10.10.10.
+````
 
-## 2. Angriff (Red)
-
-Der Angriff wurde mit Artex gemacht.
-
-- Ablauf in eigenen Worten:
-- Ergebnis:
-
-
-
-## 3. Erkennung (Blue)
+## 2. Erkennung (Blue)
 
 | Quelle | Event-ID / Regel | Was ist zu sehen? |
 |--------|------------------|-------------------|
@@ -37,17 +26,16 @@ Der Angriff wurde mit Artex gemacht.
 - Wurde der Angriff mit Standardregeln erkannt? ja / nein
 - Eigene Regel nötig? → `configs/03-purple-team/local_rules.xml`
 
-📸 `r3-wazuh-alarm.png`
 
-## 4. Härtung
+
+## 3. Härtung
 
 | Massnahme | Umsetzung (GPO, PowerShell, Konsole) |
 |-----------|--------------------------------------|
 | | |
 
-📸 `r3-haertung.png`
 
-## 5. Wiederholung nach der Härtung
+## 4. Wiederholung nach der Härtung
 
 | | Vor Härtung | Nach Härtung |
 |---|---|---|
