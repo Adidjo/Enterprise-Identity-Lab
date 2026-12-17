@@ -580,6 +580,82 @@
 35. Warte auf `Die Aktualisierung der Computerrichtlinie wurde erfolgreich abgeschlossen.` Lass das Fenster offen.
 
 
+Nun Schwaches Dienstkonto svc-sql anlegen
+(DC01) Server-Manager → Tools → Active Directory-Benutzer und -Computer.
+(DC01) Klappe lab.local → LAB auf → Rechtsklick auf Dienstkonten → Neu → Benutzer.
+(DC01) Vorname: svc-sql. Benutzeranmeldename: svc-sql → Weiter.
+(DC01) Setze ein schwaches Passwort, das in einer Standard-Wortliste vorkommt (die prüfst du in Teil 3d auf Kali). Für den Start eignet sich ein Wort mit Zahl, z. B. nach dem Muster Sommer2023. Es muss die Komplexitätsregeln erfüllen (Gross-, Kleinbuchstabe, Zahl, mindestens 7 Zeichen).
+(DC01) Häkchen nur bei Kennwort läuft nie ab. Alle anderen Häkchen leer → Weiter → Fertig stellen. 
+(DC01) Start → cmd → Rechtsklick Eingabeaufforderung → Als Administrator ausführen.
+(DC01) SPN setzen:
+setspn -S MSSQLSvc/sql01.lab.local:1433 svc-sql
+
+> Der Rechner sql01 muss nicht existieren. Für Kerberoasting zählt nur, dass der SPN am Konto hängt.
+
+
+Nun erwundbare Vorlage LAB-ESC1 erstellen
+(SUBCA01) Rechtsklick auf Start → Ausführen → certtmpl.msc → OK. Die Zertifikatvorlagenkonsole öffnet sich.
+(SUBCA01) Suche in der Liste die Vorlage Benutzer → Rechtsklick → Vorlage duplizieren.
+(SUBCA01) Registerkarte Allgemein: Anzeigename der Vorlage: LAB-ESC1. Entferne das Häkchen bei In Active Directory veröffentlichen (sonst käme das Zertifikat ins AD).
+(SUBCA01) Registerkarte Antragstellername: Wähle Im Antrag angeben. Bestätige die Sicherheitswarnung mit OK. 
+(SUBCA01) Registerkarte Ausstellungsvoraussetzungen: Das Häkchen bei Genehmigung des Zertifikatregistrierungs-Managers muss leer sein.
+(SUBCA01) Registerkarte Erweiterungen: Klicke auf Anwendungsrichtlinien → Bearbeiten. In der Liste muss Clientauthentifizierung stehen. Falls nicht, mit Hinzufügen ergänzen → OK.
+(SUBCA01) Registerkarte Sicherheit: Klicke auf Domänen-Benutzer. Falls nicht vorhanden, mit Hinzufügen → Domänen-Benutzer → Namen überprüfen → OK. Setze bei Domänen-Benutzer die Häkchen bei Lesen und Registrieren. Das Häkchen bei Automatisch registrieren bleibt leer. 
+(SUBCA01) Übernehmen → OK. Schliesse die Zertifikatvorlagenkonsole.
+
+
+
+Nun KALI aufsetzen
+(SUBCA01) Start → Ein/Aus → Herunterfahren. Warte, bis die VM aus ist.
+(DC01) läuft weiter.
+(Laptop) Entpacke das heruntergeladene Kali-VMware-Archiv in einen eigenen Ordner bei deinen anderen VMs.
+(VMware Workstation) File → Open… → wähle die Datei mit der Endung .vmx aus dem entpackten Ordner → Open.
+(VMware Workstation) Rechtsklick auf die neue VM Kali → Settings…
+Memory: 4 GB
+Processors: 2
+Network Adapter: auf Custom: VMnet2 stellen.
+Falls ein zweiter Netzwerkadapter (NAT oder Bridged) vorhanden ist: markieren → Remove.
+→ OK → 📸 Screenshot 89
+(VMware Workstation) Starte KALI. Wenn VMware fragt, ob du die VM verschoben oder kopiert hast, wähle I Copied It.
+
+Nun Anmelden und Tastatur
+(KALI) Melde dich an: Benutzer kali, Passwort kali.
+(KALI) Öffne oben links Anwendungen → Einstellungen → Tastatur → Registerkarte Layout.
+(KALI) Entferne das Häkchen bei Standardeinstellungen des Systems verwenden → Hinzufügen → German (Switzerland) → wähle es und schiebe es mit Nach oben an die erste Stelle. Entferne das englische Layout mit Entfernen.
+
+
+Nun Feste IP 10.10.10.66
+(KALI) Klicke oben rechts auf das Netzwerk-Symbol → Edit Connections… (Verbindungen bearbeiten).
+(KALI) Wähle Wired connection 1 → klicke unten auf das Zahnrad (Bearbeiten).
+(KALI) Registerkarte IPv4 Settings:
+Method: auf Manual stellen.
+Klicke bei Addresses auf Add und trage ein:
+Address: 10.10.10.66
+Netmask: 24
+Gateway: leer lassen
+DNS servers: 10.10.10.10
+→ Save 
+(KALI) Klicke oben rechts auf das Netzwerk-Symbol → schalte Wired connection 1 einmal aus und wieder ein, damit die neue Adresse gilt.
+
+
+## Fertig 
+> Nun Angriffe durchführen
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
