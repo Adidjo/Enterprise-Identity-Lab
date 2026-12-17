@@ -1,7 +1,10 @@
 # Runde 2 – Kerberoasting
 
+In Active Directory darf jeder angemeldete Benutzer für jeden Dienst mit einem SPN ein Kerberos-Dienstticket anfordern. Dieses Ticket ist mit dem Passwort-Hash des Dienstkontos verschlüsselt. Du holst dir das Ticket und knackst den HASH offline auf KALI, ganz ohne weitere Anfragen an den Server.
 
-| | |
+Im Lab: Das ist dein Konto svc-sql mit dem SPN MSSQLSvc/sql01.lab.local:1433 und dem schwachen Passwort. Mit einem Werkzeug wie impacket (GetUserSPNs) holst du das Ticket, mit hashcat oder john und der rockyou-Liste knackst du es.
+
+
 |---|---|
 | **MITRE ATT&CK** | T1558.003 |
 | **Datum** | TT.MM.JJJJ |
