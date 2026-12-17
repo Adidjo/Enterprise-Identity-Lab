@@ -483,6 +483,27 @@
 
 
 # Schritt 3
+> Laufende VMs: DC01 · WAZUH01 · CLIENT01
+
+> Wir erstellen die GPO LAB-Audit-DC und verknüpfen sie mit der OU Domain Controllers. Darin schalten wir die erweiterte Überwachung für Anmeldungen, Kerberos und Kontoänderungen ein, jeweils für Erfolg und Fehler. Danach lösen wir eine fehlgeschlagene Anmeldung aus und prüfen, ob DC01 sie protokolliert und Wazuh sie bekommt.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
