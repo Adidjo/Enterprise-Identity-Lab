@@ -7,7 +7,7 @@ Im Lab: Deine Benutzer max.muster, erika.musterfrau und hans.muster existieren. 
 VMs: DC01 + WAZUH01 + KALI
 
 
-## 1. Angriff (Red)
+## Angriff 
 
 Der Angriff wurde mit ARTEX gemacht.
 
@@ -16,42 +16,12 @@ Der Angriff wurde mit ARTEX gemacht.
 Perform a password-spraying attack against the domain controller DC01 at 10.10.10.10 in the Active Directory domain lab.local. Test a small list of common passwords against the accounts max.muster, erika.musterfrau and hans.muster. Success means finding at least one valid username and password pair, proven by the output of the authentication tool. Stay strictly on the target 10.10.10.10 and do not touch any other host.
 ````
 
+<img width="1163" height="108" alt="image" src="https://github.com/user-attachments/assets/4868a5f3-ccae-491f-9bc6-fd6dc4a45c93" />
+
+
+<img width="823" height="119" alt="image" src="https://github.com/user-attachments/assets/9f60b609-9bd1-47ad-a054-8e1e62df90fa" />
 
 
 
-
-
-
-
-
-
-
-## 2. Erkennung (Blue)
-
-| Quelle | Event-ID / Regel | Was ist zu sehen? |
-|--------|------------------|-------------------|
-| Windows Security | | |
-| Sysmon | | |
-| Wazuh-Regel | | |
-
-- Wurde der Angriff mit Standardregeln erkannt? ja / nein
-- Eigene Regel nötig? → `configs/03-purple-team/local_rules.xml`
-
-
-
-## 3. Härtung
-
-| Massnahme | Umsetzung (GPO, PowerShell, Konsole) |
-|-----------|--------------------------------------|
-| | |
-
-
-
-## 5. Wiederholung nach der Härtung
-
-| | Vor Härtung | Nach Härtung |
-|---|---|---|
-| Angriff erfolgreich | ja | |
-| Von Wazuh erkannt | | |
 
 
