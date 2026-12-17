@@ -4,7 +4,7 @@ In Active Directory darf jeder angemeldete Benutzer für jeden Dienst mit einem 
 
 Im Lab: Das ist dein Konto svc-sql mit dem SPN MSSQLSvc/sql01.lab.local:1433 und dem schwachen Passwort. Mit einem Werkzeug wie impacket (GetUserSPNs) holst du das Ticket, mit hashcat oder john und der rockyou-Liste knackst du es.
 
-
+| | |
 |---|---|
 | **MITRE ATT&CK** | T1558.003 |
 | **Datum** | TT.MM.JJJJ |
