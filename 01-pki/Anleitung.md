@@ -652,20 +652,22 @@ AlternateSignatureAlgorithm=0
 46. Doppelklick → **Details** → **Alternativer Antragstellername:** Dort stehen `DNS-Name=DC01.lab.local`, `DNS-Name=lab.local` und `DNS-Name=LAB`.
 
 
-# Schritt 6 
-Nun testen, ob DC01 verschlüsselte LDAP-Verbindungen (LDAPS) auf Port 636 annimmt. Dafür nutzt er das Zertifikat, das er in Schritt 5 automatisch bekommen hat.
+# Schritt 6
 
-Nun auf DC01, als LAB\Administrator LDAPS Verbindung aufbauen und die Verbindung verschlüsselt
-Rechtsklick Start → Ausführen → ldp.exe → OK
-Menü Verbindung → Verbinden…
-Einstellen:
-Server: dc01.lab.local
-Port: 636
-✅ SSL
-→ OK
+> Nun testen, ob DC01 verschlüsselte LDAP-Verbindungen (LDAPS) auf Port 636 annimmt. Dafür nutzt er das Zertifikat, das er in Schritt 5 automatisch bekommen hat.
 
-Menü Verbindung → Binden…
-Hacken bei "Als aktuell angemeldeter Benutzer binden" klicken → OK
+##### Nun auf DC01, als LAB\Administrator LDAPS Verbindung aufbauen und die Verbindung verschlüsselt
+
+1. Rechtsklick **Start** → **Ausführen** → `ldp.exe` → **OK**
+2. Menü **Verbindung → Verbinden…**
+3. Einstellen:
+   - **Server:** `dc01.lab.local`
+   - **Port:** `636`
+   - ✅ **SSL**
+
+   → **OK**
+4. Menü **Verbindung → Binden…**
+5. Hacken bei "Als aktuell angemeldeter Benutzer binden" klicken → **OK**
 
 <img width="1032" height="804" alt="image" src="https://github.com/user-attachments/assets/d3927477-40d8-4d23-a932-5a4914dea0a6" />
 
