@@ -6,29 +6,19 @@ Im Lab: Das ist dein Konto svc-sql mit dem SPN MSSQLSvc/sql01.lab.local:1433 und
 
 VMs: DC01 + WAZUH01 + KALI
 
-| | |
-|---|---|
-| **MITRE ATT&CK** | T1558.003 |
-| **Datum** | TT.MM.JJJJ |
-| **Ziel** | DC01 / SUBCA01 / … |
-| **Snapshot vor Angriff** | `P3-R2-vor-Angriff` |
 
-## 1. Schwachstelle
+## 1. Angriff (Red)
 
-Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
+Der Angriff wurde mit ARTEX gemacht.
 
-## 2. Angriff (Red)
-
-## 2. Angriff (Red)
-
-Der Angriff wurde mit Artex gemacht.
-
-- Ablauf in eigenen Worten:
-- Ergebnis:
+1. Der Goal:
+```txt
+Perform a Kerberoasting attack against the Active Directory domain lab.local on the domain controller DC01 at 10.10.10.10. Request a Kerberos service ticket for the service account svc-sql with the SPN MSSQLSvc/sql01.lab.local:1433 and crack it offline with a wordlist. Success means recovering the cleartext password of svc-sql. Stay strictly on 10.10.10.10.
+````
 
 
 
-## 3. Erkennung (Blue)
+## 2. Erkennung (Blue)
 
 | Quelle | Event-ID / Regel | Was ist zu sehen? |
 |--------|------------------|-------------------|
@@ -39,17 +29,17 @@ Der Angriff wurde mit Artex gemacht.
 - Wurde der Angriff mit Standardregeln erkannt? ja / nein
 - Eigene Regel nötig? → `configs/03-purple-team/local_rules.xml`
 
-📸 `r2-wazuh-alarm.png`
 
-## 4. Härtung
+
+## 3. Härtung
 
 | Massnahme | Umsetzung (GPO, PowerShell, Konsole) |
 |-----------|--------------------------------------|
 | | |
 
-📸 `r2-haertung.png`
 
-## 5. Wiederholung nach der Härtung
+
+## 4. Wiederholung nach der Härtung
 
 | | Vor Härtung | Nach Härtung |
 |---|---|---|
