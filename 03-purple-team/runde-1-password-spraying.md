@@ -22,8 +22,6 @@ Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
 - Ablauf in eigenen Worten:
 - Ergebnis:
 
-📸 `screenshots/03-purple-team/r1-angriff.png`
-
 > Hinweis: Keine Hashes, Tickets oder Passwörter im Klartext ins Repo stellen. Screenshots vorher schwärzen.
 
 ## 3. Erkennung (Blue)
