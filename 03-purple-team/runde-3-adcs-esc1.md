@@ -1,5 +1,10 @@
 # Runde 3 – AD CS ESC1
 
+Eine falsch eingestellte Zertifikatsvorlage lässt einen normalen Benutzer ein Anmeldezertifikat auf einen fremden Namen ausstellen. Mit diesem Zertifikat meldet er sich dann als diese Person an, zum Beispiel als Domänen-Admin.
+
+Im Lab: Das ist deine Vorlage LAB-ESC1. Sie hat alle vier Zutaten: Antragsteller im Antrag angeben, Clientauthentifizierung, keine Genehmigung und Enroll für Domänen-Benutzer. Mit dem geknackten Konto aus Runde 2 forderst du über ein Werkzeug wie certipy ein Zertifikat an, in dem du als Antragsteller Administrator einträgst.
+
+
 
 | | |
 |---|---|
