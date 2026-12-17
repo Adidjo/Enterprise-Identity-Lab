@@ -16,6 +16,9 @@ Der Angriff wurde mit ARTEX gemacht.
 Perform a Kerberoasting attack against the Active Directory domain lab.local on the domain controller DC01 at 10.10.10.10. Authenticating as the valid domain user max.muster, request a Kerberos service ticket for the service account svc-sql with the SPN MSSQLSvc/sql01.lab.local:1433 and crack it offline with a wordlist. Success means recovering the cleartext password of svc-sql. Stay strictly on 10.10.10.10.
 ````
 
+<img width="1403" height="96" alt="image" src="https://github.com/user-attachments/assets/f71fd8e7-8576-4a39-b957-d88870813047" />
+
+
 ### Findings
 
 #### [HOCH] Kerberoasting-anfälliges Dienstkonto svc-sql mit schwachem bzw. wiederverwendetem Passwort 'Passwort123!'
