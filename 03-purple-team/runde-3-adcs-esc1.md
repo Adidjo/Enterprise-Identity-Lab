@@ -4,7 +4,7 @@ Eine falsch eingestellte Zertifikatsvorlage lässt einen normalen Benutzer ein A
 
 Im Lab: Das ist deine Vorlage LAB-ESC1. Sie hat alle vier Zutaten: Antragsteller im Antrag angeben, Clientauthentifizierung, keine Genehmigung und Enroll für Domänen-Benutzer. Mit dem geknackten Konto aus Runde 2 forderst du über ein Werkzeug wie certipy ein Zertifikat an, in dem du als Antragsteller Administrator einträgst.
 
-
+VMs: DC01 + WAZUH01 + SUBCA01 + KALI
 
 | | |
 |---|---|
@@ -25,7 +25,6 @@ Was ist falsch konfiguriert und warum kommt das in echten Firmen vor?
 
 📸 `screenshots/03-purple-team/r3-angriff.png`
 
-> Hinweis: Keine Hashes, Tickets oder Passwörter im Klartext ins Repo stellen. Screenshots vorher schwärzen.
 
 ## 3. Erkennung (Blue)
 
