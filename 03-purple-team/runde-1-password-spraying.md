@@ -4,6 +4,8 @@ Statt viele Passwörter gegen ein Konto zu testen (das löst Sperren aus), teste
 
 Im Lab: Deine Benutzer max.muster, erika.musterfrau und hans.muster existieren. Der Angreifer kennt die Namen noch nicht, also rät er zuerst Benutzernamen und probiert dann ein Passwort wie «Winter2024» gegen alle.
 
+VMs: DC01 + WAZUH01 + KALI
+
 
 | | |
 |---|---|
